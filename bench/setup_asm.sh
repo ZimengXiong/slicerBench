@@ -12,8 +12,8 @@ if [[ ${1:-} == --avx2 ]]; then
     (
         cd work/panasm
         git rev-parse HEAD
-        if [[ ! -f verify-avx2.py ]]; then
-            echo "The checked-out PancakeASM revision lacks the AVX2 build and verifier" >&2
+        if [[ ! -f verify-avx2.py || ! -f src/gyroid.asm ]]; then
+            echo "The checked-out PancakeASM revision lacks the v2 AVX2 build or verifier" >&2
             exit 1
         fi
         nasm -v
