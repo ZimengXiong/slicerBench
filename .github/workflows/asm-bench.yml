@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ZimengXiong/PancakeSlicer
-          ref: e6c536a39d51540043984fc077a5d420c34893aa
+          ref: a4a47426b47a226daffb09958dae305ed92b5f5a
           path: work/panasm
           persist-credentials: false
       - name: Install NASM and binutils
