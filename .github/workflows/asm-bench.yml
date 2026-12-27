@@ -16,7 +16,15 @@ permissions:
 
 jobs:
   bench:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: avx2
+          - os: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
       run:
@@ -31,21 +39,24 @@ jobs:
           ref: PancakeASM
           path: work/panasm
           persist-credentials: false
-      - name: Build panasm-avx2 v2 and prepare the 25 STLs
+      - name: Install NASM and binutils
+        if: matrix.arch == 'avx2'
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy --no-install-recommends nasm binutils
-          bash bench/setup_asm.sh --avx2 2>&1 | tee work/setup.log
+      - name: Build panasm-${{ matrix.arch }} v2 and prepare the 25 STLs
+        run: |
+          bash bench/setup_asm.sh --${{ matrix.arch }} 2>&1 | tee work/setup.log
       - name: Compare with PancakeSlicer 0.6.2-dev
         env:
           RUNS: ${{ inputs.runs || '5' }}
         run: |
-          python3 bench/asm.py --avx2 --runs "$RUNS" 2>&1 | tee work/runner.log
+          python3 bench/asm.py --${{ matrix.arch }} --runs "$RUNS" 2>&1 | tee work/runner.log
           python3 bench/asm_summary.py "$RUNS" | tee work/asm.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: asm-bench-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          name: asm-bench-${{ matrix.os }}-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
           path: |
             work/asm.csv
             work/asm.md
