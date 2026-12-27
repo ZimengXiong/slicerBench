@@ -44,7 +44,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy --no-install-recommends nasm binutils
-      - name: Build panasm-${{ matrix.arch }} v2 and prepare the 25 STLs
+      - name: Build panasm-${{ matrix.arch }} v2.1 and prepare the 25 STLs
         run: |
           bash bench/setup_asm.sh --${{ matrix.arch }} 2>&1 | tee work/setup.log
       - name: Compare with PancakeSlicer 0.6.2-dev
