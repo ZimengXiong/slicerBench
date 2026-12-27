@@ -28,6 +28,16 @@ please note:
   - prove against another slicer, i.e. if we trust that X slicer's gcode to be correct, then we can prove that Y slicer's gcode is correct.
 - all speedups and improvements are results of algorithimic optimizations, we are not taking shortcuts on quality (e.g. decimating meshes before slicing)
 
+## panasm
+
+[panasm](https://github.com/ZimengXiong/PancakeSlicer/tree/PancakeASM) is a small planar slicer written in x86-64 assembly. it has one pla profile and no supports or bridge detection. pancakeslicer 0.6.2-dev also loads profiles and plans bridges.
+
+both sliced the same 25 stls locally on a shared ryzen 9 9900x. the charts show medians of five runs on log scales. load varied during the run. [times, memory, firmware vm checks and setup](results/asm.md) · [raw trials](results/asm.csv)
+
+<img src="charts/asm-time.png" width="700" alt="wall and cpu time in milliseconds">
+
+<img src="charts/asm-memory.png" width="550" alt="peak memory in mib">
+
 ## voron 2.4 plates
 
 we slice all 155 parts for a voron 2.4 spread across 9 plates (a common, real world scenario)
