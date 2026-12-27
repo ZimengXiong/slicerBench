@@ -63,8 +63,8 @@ def export(layout, size, folder, margin=5):
             xml.write(b'</resources><build>')
             xml.write(''.join(f'<item objectid="{i}"/>' for i in range(1,len(layout)+1)).encode())
             xml.write(b'</build></model>')
-    (folder / 'parts.txt').write_text(''.join(p[0].as_posix().removeprefix('kit/STLs/')+'\n' for p in layout), newline='\n')
-    (folder / 'boxes.txt').write_text(''.join(' '.join(map(str,b))+'\n' for b in boxes), newline='\n')
+    (folder / 'parts.txt').write_bytes(''.join(p[0].as_posix().removeprefix('kit/STLs/')+'\n' for p in layout).encode())
+    (folder / 'boxes.txt').write_bytes(''.join(' '.join(map(str,b))+'\n' for b in boxes).encode())
 
 
 if __name__ == '__main__':
