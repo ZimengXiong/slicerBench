@@ -1,6 +1,8 @@
 name: asm-bench
 
 on:
+  push:
+    branches: [asm]
   workflow_dispatch:
     inputs:
       runs:
@@ -36,7 +38,7 @@ jobs:
           bash bench/setup_asm.sh --avx2 2>&1 | tee work/setup.log
       - name: Compare with PancakeSlicer 0.6.2-dev
         env:
-          RUNS: ${{ inputs.runs }}
+          RUNS: ${{ inputs.runs || '5' }}
         run: |
           python3 bench/asm.py --avx2 --runs "$RUNS" 2>&1 | tee work/runner.log
           python3 bench/asm_summary.py "$RUNS" | tee work/asm.md >> "$GITHUB_STEP_SUMMARY"
