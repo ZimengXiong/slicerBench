@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ZimengXiong/PancakeSlicer
-          ref: a4a47426b47a226daffb09958dae305ed92b5f5a
+          ref: e2eea073374a150c52ac3fc07f0e1c8e424462e7
           path: work/panasm
           persist-credentials: false
       - name: Install NASM and binutils
@@ -44,7 +44,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy --no-install-recommends nasm binutils
-      - name: Build panasm-${{ matrix.arch }} v2.3 and prepare the 25 STLs
+      - name: Build panasm-${{ matrix.arch }} v2.4 and prepare the 25 STLs
         run: |
           bash bench/setup_asm.sh --${{ matrix.arch }} 2>&1 | tee work/setup.log
       - name: Compare with PancakeSlicer 0.6.2-dev

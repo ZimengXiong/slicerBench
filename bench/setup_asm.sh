@@ -44,7 +44,7 @@ elif [[ ${1:-} == --avx2 ]]; then
     )
 else
     git init -q work/panasm
-    git -C work/panasm fetch --depth 1 https://github.com/ZimengXiong/PancakeSlicer.git a4a47426b47a226daffb09958dae305ed92b5f5a
+    git -C work/panasm fetch --depth 1 https://github.com/ZimengXiong/PancakeSlicer.git e2eea073374a150c52ac3fc07f0e1c8e424462e7
     git -C work/panasm checkout -q --detach FETCH_HEAD
     work/panasm/build.sh
 fi

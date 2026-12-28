@@ -18,14 +18,14 @@ if len(data) != len(rows) or len(data) != len(models) * len(tools) * runs:
     raise ValueError('Missing or duplicate trials')
 
 run = rows[0]
-print(f"## panasm-{arch} v2.3 and PancakeSlicer {CI['dev']}")
+print(f"## panasm-{arch} v2.4 and PancakeSlicer {CI['dev']}")
 print()
 print(f"run {run['run_id']} @ `{run['bench_sha']}`  ")
 print(f"PancakeASM @ `{run['panasm_sha']}`")
 print()
 trials = 'trial' if runs == 1 else 'trials'
 print(f"{len(models)} STLs, {runs} paired {trials} each. Times and peak RSS are medians. Vesta is at 20% scale.")
-print(f"Every panasm-{arch} file matched the AVX-512 v2.3 G-code hash. Layer counts matched for both programs.")
+print(f"Every panasm-{arch} file matched the AVX-512 v2.4 G-code hash. Layer counts matched for both programs.")
 print()
 metrics = [('wall_ms', 'ms', 1), ('cpu_ms', 'CPU ms', 1), ('rss_kib', 'MiB', 1024)]
 columns = [f'{tool} {unit}' for _, unit, _ in metrics for tool in tools.values()]
