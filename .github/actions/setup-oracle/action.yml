@@ -1,0 +1,28 @@
+name: gcode oracle
+description: Build the G-code oracle for this runner
+runs:
+  using: composite
+  steps:
+    - name: Build the oracle
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        python3 oracle/build.py
+        test -x oracle/bin/oracle_geom
+        test -x oracle/bin/oracle_vm
+    - name: Build the oracle
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+        $vs = if (Test-Path $vswhere) { & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath }
+        if ($vs) {
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^(PATH|INCLUDE|LIB|LIBPATH)=(.*)$') {
+              Set-Item "env:$($Matches[1])" $Matches[2]
+            }
+          }
+        }
+        python oracle/build.py
+        Get-Item oracle/bin/oracle_geom.exe, oracle/bin/oracle_vm.exe

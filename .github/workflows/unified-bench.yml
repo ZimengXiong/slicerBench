@@ -1,0 +1,369 @@
+name: unified-bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Models to slice
+        type: choice
+        options: [ci, smoke, full]
+        default: ci
+      slicers:
+        description: Comma-separated slicers, or all
+        type: string
+        default: all
+      platforms:
+        description: Platforms to run
+        type: choice
+        options: [all, linux, macos, windows, wasm]
+        default: all
+      repeats:
+        description: Runs per case
+        type: string
+        default: '1'
+  pull_request:
+    paths:
+      - slicers/**
+      - slicerbench/**
+      - oracle/**
+      - .github/workflows/unified-bench.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unified-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: 1
+  REPEATS: ${{ inputs.repeats || '1' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      linux_matrix: ${{ steps.matrix.outputs.linux_matrix }}
+      macos_matrix: ${{ steps.matrix.outputs.macos_matrix }}
+      windows_matrix: ${{ steps.matrix.outputs.windows_matrix }}
+      wasm_matrix: ${{ steps.matrix.outputs.wasm_matrix }}
+      has_linux: ${{ steps.matrix.outputs.has_linux }}
+      has_macos: ${{ steps.matrix.outputs.has_macos }}
+      has_windows: ${{ steps.matrix.outputs.has_windows }}
+      has_wasm: ${{ steps.matrix.outputs.has_wasm }}
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 1
+      - name: Plan the shards
+        id: matrix
+        timeout-minutes: 1
+        shell: python3 {0}
+        env:
+          SUITE: ${{ inputs.suite || 'smoke' }}
+          SLICERS: ${{ inputs.slicers || 'all' }}
+          PLATFORMS: ${{ inputs.platforms || 'all' }}
+        run: |
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import sys
+
+          suite = os.environ['SUITE']
+          platforms = os.environ['PLATFORMS']
+          repeats = os.environ['REPEATS']
+          wanted = {name.strip() for name in os.environ['SLICERS'].split(',') if name.strip()}
+          if not wanted:
+              sys.exit('no slicers given')
+          if not (repeats.isascii() and repeats.isdigit() and int(repeats) > 0):
+              sys.exit(f'repeats must be a positive integer, got {repeats!r}')
+
+          targets = {
+              'linux': ('linux-x64', 'ci', 6),
+              'macos': ('macos-arm64', 'ci', 4),
+              'windows': ('windows-x64', 'ci', 4),
+              'wasm': ('wasm', 'wasm', 2),
+          }
+          found = set()
+          lines = []
+          for name, (platform, source, shards) in targets.items():
+              rows = []
+              if platforms in ('all', name):
+                  command = [sys.executable, 'bench.py', 'matrix', '--platform', platform, '--suite', source, '--shards', str(shards)]
+                  for shard in json.loads(subprocess.check_output(command, text=True)):
+                      slicers = [item for item in shard['slicers'].split(',') if item and ('all' in wanted or item in wanted)]
+                      if not slicers:
+                          continue
+                      found.update(slicers)
+                      shard['slicers'] = ','.join(slicers)
+                      shard['suite'] = 'wasm' if name == 'wasm' and suite != 'smoke' else suite
+                      shard['cache'] = hashlib.sha256(','.join(sorted(slicers)).encode()).hexdigest()[:16]
+                      rows.append(shard)
+              lines.append(f'{name}_matrix={json.dumps(rows)}')
+              lines.append(f'has_{name}={str(bool(rows)).lower()}')
+              print(name, *(f"{row['id']}={row['slicers']}" for row in rows))
+
+          missing = wanted - found - {'all'}
+          if missing:
+              sys.exit(f'not available with platforms={platforms}: {", ".join(sorted(missing))}')
+          if not found:
+              sys.exit('nothing to run')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('\n'.join(lines) + '\n')
+
+  bench-linux:
+    name: ${{ matrix.shard.id }}
+    needs: plan
+    if: needs.plan.outputs.has_linux == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.linux_matrix) }}
+    env:
+      SLICERS: ${{ matrix.shard.slicers }}
+      SUITE: ${{ matrix.shard.suite }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        id: slicers
+        with:
+          path: work/slicers
+          key: slicers-${{ matrix.shard.platform }}-${{ matrix.shard.cache }}-${{ hashFiles('slicers/**') }}
+      - uses: actions/cache@v6
+        with:
+          path: work/models
+          key: models-${{ runner.os }}-${{ matrix.shard.suite }}-${{ hashFiles('slicerbench/**') }}
+      - uses: ./.github/actions/setup-linux-slicer-deps
+        timeout-minutes: 5
+        with:
+          slicers: ${{ matrix.shard.slicers }}
+      - uses: ./.github/actions/setup-oracle
+      - name: Install the slicers
+        timeout-minutes: 5
+        run: |
+          ulimit -c 0
+          python3 bench.py install --slicers "$SLICERS" --work-dir work
+      - uses: actions/cache/save@v6
+        if: steps.slicers.outputs.cache-hit != 'true'
+        with:
+          path: work/slicers
+          key: ${{ steps.slicers.outputs.cache-primary-key }}
+      - name: Benchmark
+        timeout-minutes: 11
+        run: |
+          ulimit -c 0
+          python3 bench.py run --slicers "$SLICERS" --suite "$SUITE" --modes 1t,mt --repeats "$REPEATS" --timeout 180 --work-dir work --out-dir out
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: results-linux-${{ matrix.shard.id }}
+          path: |
+            out/results.jsonl
+            out/results.csv
+            out/summary.json
+          if-no-files-found: error
+
+  bench-macos:
+    name: ${{ matrix.shard.id }}
+    needs: plan
+    if: needs.plan.outputs.has_macos == 'true'
+    runs-on: macos-15
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.macos_matrix) }}
+    env:
+      SLICERS: ${{ matrix.shard.slicers }}
+      SUITE: ${{ matrix.shard.suite }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        id: slicers
+        with:
+          path: work/slicers
+          key: slicers-${{ matrix.shard.platform }}-${{ matrix.shard.cache }}-${{ hashFiles('slicers/**') }}
+      - uses: actions/cache@v6
+        with:
+          path: work/models
+          key: models-${{ runner.os }}-${{ matrix.shard.suite }}-${{ hashFiles('slicerbench/**') }}
+      - uses: ./.github/actions/setup-oracle
+      - name: Install the slicers
+        timeout-minutes: 9
+        run: |
+          ulimit -c 0
+          python3 bench.py install --slicers "$SLICERS" --work-dir work
+      - uses: actions/cache/save@v6
+        if: steps.slicers.outputs.cache-hit != 'true'
+        with:
+          path: work/slicers
+          key: ${{ steps.slicers.outputs.cache-primary-key }}
+      - name: Benchmark
+        timeout-minutes: 11
+        run: |
+          ulimit -c 0
+          python3 bench.py run --slicers "$SLICERS" --suite "$SUITE" --modes 1t,mt --repeats "$REPEATS" --timeout 180 --work-dir work --out-dir out
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: results-macos-${{ matrix.shard.id }}
+          path: |
+            out/results.jsonl
+            out/results.csv
+            out/summary.json
+          if-no-files-found: error
+
+  bench-windows:
+    name: ${{ matrix.shard.id }}
+    needs: plan
+    if: needs.plan.outputs.has_windows == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 22
+    defaults:
+      run:
+        shell: pwsh
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.windows_matrix) }}
+    env:
+      SLICERS: ${{ matrix.shard.slicers }}
+      SUITE: ${{ matrix.shard.suite }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v6
+        id: slicers
+        with:
+          path: work/slicers
+          key: slicers-${{ matrix.shard.platform }}-${{ matrix.shard.cache }}-${{ hashFiles('slicers/**') }}
+      - uses: actions/cache@v6
+        with:
+          path: work/models
+          key: models-${{ runner.os }}-${{ matrix.shard.suite }}-${{ hashFiles('slicerbench/**') }}
+      - uses: ./.github/actions/setup-oracle
+      - name: Install the slicers
+        timeout-minutes: 8
+        run: python bench.py install --slicers $env:SLICERS --work-dir work
+      - uses: actions/cache/save@v6
+        if: steps.slicers.outputs.cache-hit != 'true'
+        with:
+          path: work/slicers
+          key: ${{ steps.slicers.outputs.cache-primary-key }}
+      - name: Benchmark
+        timeout-minutes: 11
+        run: python bench.py run --slicers $env:SLICERS --suite $env:SUITE --modes '1t,mt' --repeats $env:REPEATS --timeout 180 --work-dir work --out-dir out
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: results-windows-${{ matrix.shard.id }}
+          path: |
+            out/results.jsonl
+            out/results.csv
+            out/summary.json
+          if-no-files-found: error
+
+  bench-wasm:
+    name: ${{ matrix.shard.id }}
+    needs: plan
+    if: needs.plan.outputs.has_wasm == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.wasm_matrix) }}
+    env:
+      SLICERS: ${{ matrix.shard.slicers }}
+      SUITE: ${{ matrix.shard.suite }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v6
+        id: slicers
+        with:
+          path: work/slicers
+          key: slicers-${{ matrix.shard.platform }}-${{ matrix.shard.cache }}-${{ hashFiles('slicers/**') }}
+      - uses: actions/cache@v6
+        with:
+          path: work/models
+          key: models-${{ runner.os }}-${{ matrix.shard.suite }}-${{ hashFiles('slicerbench/**') }}
+      - name: Install Chromium
+        timeout-minutes: 2
+        continue-on-error: true
+        run: npx --yes playwright install chromium
+      - uses: ./.github/actions/setup-oracle
+      - name: Install the slicers
+        timeout-minutes: 4
+        run: |
+          ulimit -c 0
+          python3 bench.py install --slicers "$SLICERS" --work-dir work
+      - uses: actions/cache/save@v6
+        if: steps.slicers.outputs.cache-hit != 'true'
+        with:
+          path: work/slicers
+          key: ${{ steps.slicers.outputs.cache-primary-key }}
+      - name: Benchmark
+        timeout-minutes: 11
+        run: |
+          ulimit -c 0
+          python3 bench.py run --slicers "$SLICERS" --suite "$SUITE" --modes 1t,mt --repeats "$REPEATS" --timeout 180 --work-dir work --out-dir out
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: results-wasm-${{ matrix.shard.id }}
+          path: |
+            out/results.jsonl
+            out/results.csv
+            out/summary.json
+          if-no-files-found: error
+
+  aggregate:
+    needs: [bench-linux, bench-macos, bench-windows, bench-wasm]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: results-*
+          path: artifacts
+      - name: Report
+        run: |
+          mkdir -p artifacts unified-report
+          find artifacts -name results.jsonl | sort > shards.txt
+          if [[ ! -s shards.txt ]]; then
+            echo 'No shard produced results.' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          pip install -q matplotlib
+          python3 bench.py report --inputs artifacts --out-dir unified-report --charts
+          xargs cat < shards.txt > unified-report/results.jsonl
+          cat unified-report/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: slicerbench-report
+          path: |
+            unified-report/REPORT.md
+            unified-report/summary.json
+            unified-report/results.csv
+            unified-report/results.jsonl
+            unified-report/charts/*.png
+          if-no-files-found: error
