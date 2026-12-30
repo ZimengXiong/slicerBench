@@ -1,4 +1,4 @@
-import { drawPairs, el, faultLinks, fmt, geomean, hue, logo, mean, mountPlots, plot, present, segments } from "./charts.js?v=5";
+import { drawPairs, el, faultLinks, fmt, geomean, hue, logo, mean, mountPlots, plot, present, segments } from "./charts.js?v=6";
 
 const HOST = { wasm: "linux-x64" };
 

@@ -13,9 +13,9 @@ import {
   segments,
   showTip,
   stopCharts,
-} from "./charts.js?v=5";
-import { renderCompare } from "./compare.js?v=5";
-import { renderFaults, stopFaults } from "./faults.js?v=5";
+} from "./charts.js?v=6";
+import { renderCompare } from "./compare.js?v=6";
+import { renderFaults, stopFaults } from "./faults.js?v=6";
 
 const VIEWS = [
   ["overview", "Overview"],
@@ -170,6 +170,11 @@ function summarize() {
       return { slicer, runs, done, platform, timed: done.filter((run) => run.platform === platform) };
     })
     .filter((group) => group.runs.length);
+  const attempted = new Map();
+  for (const { runs } of groups) {
+    for (const key of new Set(runs.map(caseKey))) attempted.set(key, (attempted.get(key) || 0) + 1);
+  }
+  const shared = new Set([...attempted.entries()].filter(([, count]) => count === groups.length).map(([key]) => key));
   const speedKey = (run) => `${HOST[run.platform] || run.platform}|${caseKey(run)}`;
   const fastest = new Map();
   for (const run of groups.flatMap((group) => group.done)) {
@@ -177,10 +182,12 @@ function summarize() {
     if (present(value)) fastest.set(speedKey(run), Math.min(fastest.get(speedKey(run)) ?? Infinity, value));
   }
   return groups.map(({ slicer, runs, done, platform, timed }) => {
+    const fair = shared.size ? timed.filter((run) => shared.has(caseKey(run))) : timed;
+    const comparable = fair.length ? fair : timed;
     const checked = done.filter((run) => typeof run.determinism_1t_mt === "boolean");
     const score = mean(done.map((run) => run.oracle_score));
-    const multi = median(timed.map((run) => run.wall_mt_ms));
-    const preview = median(timed.map((run) => run.time_to_preview_ms));
+    const multi = median(comparable.map((run) => run.wall_mt_ms));
+    const preview = median(comparable.map((run) => run.time_to_preview_ms));
     return {
       slicer,
       runs,
@@ -189,15 +196,15 @@ function summarize() {
       grade: gradeFor(score),
       major: done.length ? countFaults(done, "major") : null,
       minor: done.length ? countFaults(done, "minor") : null,
-      single: median(timed.map(single)),
-      ratio: geomean(timed.map((run) => single(run) / fastest.get(speedKey(run)))),
+      single: median(comparable.map(single)),
+      ratio: geomean(comparable.map((run) => single(run) / fastest.get(speedKey(run)))),
       multi,
       preview,
       parallel: slicer.kind === "wasm" ? preview : multi,
-      memory: median(timed.map(memory)),
+      memory: median(comparable.map(memory)),
       size: median(timed.map(size)) ?? size({ slicer: slicer.name }),
-      filament: median(timed.map((run) => run.filament_delta_pct)),
-      printTime: median(timed.map((run) => run.print_time_delta_pct)),
+      filament: median(comparable.map((run) => run.filament_delta_pct)),
+      printTime: median(comparable.map((run) => run.print_time_delta_pct)),
       done: done.length,
       total: runs.length,
       determinism: checked.length ? checked.filter((run) => run.determinism_1t_mt).length / checked.length : null,
