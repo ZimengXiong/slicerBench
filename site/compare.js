@@ -1,11 +1,8 @@
-import { dropdown, el, fmt, geomean, mean, present } from "./charts.js";
+import { el, faultChip, fmt, geomean, groupFaults, mean, paint, present, printTile, segments, spool } from "./charts.js";
 
 const HOST = { wasm: "linux-x64" };
 
 const pairKey = (run) => [HOST[run.platform] || run.platform, run.case, run.support_mode, run.profile].join("|");
-
-const divide = (a, b) => (present(a) && present(b) && b > 0 ? a / b : null);
-const subtract = (a, b) => (present(a) && present(b) ? a - b : null);
 
 function pairRuns(ctx, a, b) {
   const runs = ctx.runsFor({ anyKind: true });
@@ -16,42 +13,89 @@ function pairRuns(ctx, a, b) {
 
 function onlyIn(ctx, run, other) {
   const known = new Set(ctx.runFaults(other).map((fault) => fault.fault_class));
-  const groups = new Map();
-  for (const fault of ctx.runFaults(run)) {
-    if (known.has(fault.fault_class)) continue;
-    groups.set(fault.fault_class, [...(groups.get(fault.fault_class) || []), fault]);
-  }
+  const groups = groupFaults(ctx.runFaults(run).filter((fault) => !known.has(fault.fault_class)));
+  const open = (fault) =>
+    ctx.set(
+      {
+        view: "faults",
+        platform: "all",
+        kind: "all",
+        case: run.case,
+        support: run.support_mode,
+        slicer: run.slicer,
+        category: "all",
+        cls: fault.fault_class,
+        severity: "all",
+        fault: fault.id,
+      },
+      true,
+    );
+  return el("div", { class: "chips" }, groups.map((group) => faultChip(group, open)));
+}
+
+function winner(left, right, higher) {
+  if (!present(left) || !present(right) || left === right) return "";
+  return left > right === Boolean(higher) ? "a" : "b";
+}
+
+const factor = (left, right) => (Math.min(left, right) > 0 ? Math.max(left, right) / Math.min(left, right) : null);
+
+const times = (value) => (present(value) ? `${fmt.number(value, value < 10 ? 2 : value < 100 ? 1 : 0)}x` : "–");
+
+function split(share, names) {
   return el(
-    "td",
-    { class: "start only" },
-    groups.size
-      ? [...groups.values()].map((faults) =>
-          el(
-            "button",
-            {
-              type: "button",
-              class: "link",
-              onclick: () =>
-                ctx.set(
-                  {
-                    view: "faults",
-                    platform: "all",
-                    kind: "all",
-                    case: run.case,
-                    support: run.support_mode,
-                    slicer: run.slicer,
-                    category: "all",
-                    cls: faults[0].fault_class,
-                    severity: "all",
-                    fault: faults[0].id,
-                  },
-                  true,
-                ),
-            },
-            `${fmt.words(faults[0].fault_class)}${faults.length > 1 ? ` (${faults.length})` : ""}`,
-          ),
-        )
-      : "–",
+    "div",
+    { class: "split", "aria-hidden": "true" },
+    el("span", { class: "bead", style: `--w:${(share * 100).toFixed(2)}%;${paint(names[0])}` }),
+    el("span", { class: "bead", style: `--w:${(100 - share * 100).toFixed(2)}%;${paint(names[1])}` }),
+  );
+}
+
+function duel(measure, names, slicers) {
+  const { left, right, show, higher, points } = measure;
+  const side = winner(left, right, higher);
+  const lead = side === "a" ? slicers[0] : side === "b" ? slicers[1] : null;
+  let share = 0.5;
+  if (present(left) && present(right) && left + right > 0) share = higher ? left / (left + right) : right / (left + right);
+  const gap = points
+    ? present(left) && present(right)
+      ? `${left === right ? "" : higher ? "+" : "−"}${fmt.number(Math.abs(left - right), measure.digits || 0)}`
+      : "–"
+    : present(left) && present(right)
+      ? times(factor(left, right))
+      : "–";
+  return el(
+    "div",
+    { class: "duel slab", style: lead ? paint(lead.name) : "--c:var(--edge)" },
+    el("span", { class: "duel-label" }, measure.label),
+    el("strong", null, lead ? spool(lead, 24) : null, gap),
+    split(Math.min(0.97, Math.max(0.03, share)), names),
+    el("div", { class: "duel-ends num" }, el("span", null, show(left)), el("span", null, show(right))),
+  );
+}
+
+function tug(left, right, reach, names, { show, higher, plain, failed }) {
+  const side = winner(left, right, higher);
+  const ratio = present(left) && present(right) ? factor(left, right) : null;
+  const width = ratio && reach ? (Math.log(ratio) / Math.log(reach)) * 100 : 0;
+  const gap = plain && present(left) && present(right) ? `${fmt.signed(((left - right) / right) * 100)}%` : times(ratio);
+  const value = (amount, note, role) =>
+    el("span", { class: `tug-value${!plain && side && side !== role ? " worse" : ""}${note ? " bad" : ""}` }, note || show(amount));
+  const pull = (role, name) =>
+    el(
+      "span",
+      { class: `pull ${role}` },
+      side === role ? el("span", { class: "bead", style: `--w:${Math.max(2, width).toFixed(2)}%;${paint(name)}` }) : null,
+      side && side !== role ? el("span", { class: "tug-gap" }, gap) : null,
+      !side && role === "b" && ratio ? el("span", { class: "tug-gap" }, "=") : null,
+    );
+  return el(
+    "div",
+    { class: "tug" },
+    value(left, failed?.[0], "a"),
+    pull("a", names[0]),
+    pull("b", names[1]),
+    value(right, failed?.[1], "b"),
   );
 }
 
@@ -61,145 +105,150 @@ export function renderCompare(ctx) {
   const a = names.includes(state.a) ? state.a : names.includes("makoslicer") ? "makoslicer" : names[0];
   const preferred = [state.b, "orcaslicer", ...names].filter((name) => names.includes(name));
   const b = names.includes(state.b) ? state.b : preferred.find((name) => name !== a) || a;
-  const options = data.slicers.map((slicer) => [slicer.name, slicer.display_name]);
+  const slicers = [a, b].map((name) => data.slicers.find((slicer) => slicer.name === name));
   const pairs = pairRuns(ctx, a, b);
   const done = pairs.filter(([left, right]) => ctx.isOk(left) && ctx.isOk(right));
 
-  const measures = [
-    { label: "Correctness", read: (run) => run.oracle_score, how: "mean", show: (value) => fmt.number(value, 1), higher: true },
-    { label: "1T geomean (ms)", read: ctx.single, how: "ratio", show: fmt.ms },
-    { label: "MT geomean (ms)", read: (run) => run.wall_mt_ms, how: "ratio", show: fmt.ms },
-    { label: "Peak RAM geomean (MB)", read: ctx.memory, how: "ratio", show: fmt.number },
-    { label: "Size (MB)", read: ctx.size, how: "ratio", show: fmt.size },
-    { label: "Major faults", count: "major" },
-    { label: "Minor faults", count: "minor" },
-  ].map((measure) => {
-    if (measure.count) {
-      const left = done.length ? ctx.countFaults(done.map(([run]) => run), measure.count) : null;
-      const right = done.length ? ctx.countFaults(done.map(([, run]) => run), measure.count) : null;
-      return { ...measure, left: fmt.number(left), right: fmt.number(right), delta: fmt.signed(subtract(left, right), 0) };
-    }
-    const both = done.map((pair) => pair.map(measure.read)).filter(([left, right]) => present(left) && present(right));
-    const average = measure.how === "mean" ? mean : geomean;
-    const left = average(both.map(([value]) => value));
-    const right = average(both.map(([, value]) => value));
-    return {
-      ...measure,
-      left: measure.show(left),
-      right: measure.show(right),
-      delta: measure.how === "mean" ? fmt.signed(subtract(left, right)) : fmt.ratio(divide(left, right)),
-    };
-  });
-
-  const titleA = ctx.slicerTitle(a);
-  const titleB = ctx.slicerTitle(b);
-  const summaryRow = (title, field, strong) =>
-    el(
-      "tr",
-      null,
-      el("th", { scope: "row", class: strong ? "name" : null }, title),
-      measures.map((measure) => el("td", { class: strong ? "num name" : "num" }, measure[field])),
-    );
-
-  const cells = (left, right, show, ratio, higher) => {
-    const worse = (value, other) => present(value) && present(other) && (higher ? value < other : value > other);
-    return [
-      el("td", { class: `num start${worse(left, right) ? " worse" : ""}` }, show(left)),
-      el("td", { class: `num${worse(right, left) ? " worse" : ""}` }, show(right)),
-      ratio ? el("td", { class: "num" }, fmt.ratio(divide(left, right))) : null,
-    ];
+  const count = (index, level) => (done.length ? ctx.countFaults(done.map((pair) => pair[index]), level) : null);
+  const average = (read, combine) => {
+    const both = done.map((pair) => pair.map(read)).filter(([left, right]) => present(left) && present(right));
+    return { left: combine(both.map(([value]) => value)), right: combine(both.map(([, value]) => value)) };
   };
-  const neutral = (left, right, show) => [
-    el("td", { class: "num start" }, show(left)),
-    el("td", { class: "num" }, show(right)),
-  ];
-  const score = (run) => (ctx.isOk(run) ? run.oracle_score : null);
+  const threads = (run) => run.wall_mt_ms;
+  const measures = [
+    { label: "1T geomean (ms)", ...average(ctx.single, geomean), show: fmt.ms },
+    { label: "MT geomean (ms)", ...average(threads, geomean), show: fmt.ms, optional: true },
+    { label: "Peak RAM (MB)", ...average(ctx.memory, geomean), show: fmt.number },
+    { label: "Size (MB)", ...average(ctx.size, geomean), show: fmt.size },
+    {
+      label: "Correctness",
+      ...average((run) => run.oracle_score, mean),
+      show: (value) => fmt.number(value, 1),
+      higher: true,
+      points: true,
+      digits: 1,
+    },
+    { label: "Major faults", left: count(0, "major"), right: count(1, "major"), show: fmt.number, points: true },
+    { label: "Minor faults", left: count(0, "minor"), right: count(1, "minor"), show: fmt.number, points: true },
+  ].filter((measure) => !measure.optional || present(measure.left));
+
+  const printing = state.group === "print";
+  const hasThreads = pairs.some((pair) => pair.every((run) => present(threads(run))));
+  const pulls = printing
+    ? [
+        { label: "Filament (g)", read: (run) => run.filament_g, show: (value) => fmt.number(value, 1), plain: true },
+        { label: "Print time", read: (run) => run.planner_print_time_s, show: fmt.duration, plain: true },
+      ]
+    : [
+        { label: "1T (ms)", read: ctx.single, show: fmt.ms },
+        ...(hasThreads ? [{ label: "MT (ms)", read: threads, show: fmt.ms }] : []),
+        { label: "Peak RAM (MB)", read: ctx.memory, show: fmt.number },
+      ];
+  for (const pull of pulls) {
+    const ratios = pairs.map((pair) => pair.map(pull.read)).filter((pair) => pair.every(present)).map((pair) => factor(...pair));
+    pull.reach = Math.max(1.05, ...ratios.filter(present));
+  }
+
+  const picker = (index) => {
+    const slicer = slicers[index];
+    const key = index ? "b" : "a";
+    return el(
+      "label",
+      { class: `corner ${key} slab`, style: paint(slicer.name), "data-spool": slicer.name },
+      spool(slicer, 72),
+      el(
+        "span",
+        { class: "corner-text" },
+        el(
+          "select",
+          {
+            "aria-label": `Slicer ${key.toUpperCase()}`,
+            "data-key": `compare-${key}`,
+            onchange: (event) => ctx.set({ a, b, [key]: event.target.value }),
+          },
+          data.slicers.map((item) => el("option", { value: item.name, selected: item.name === slicer.name }, item.display_name)),
+        ),
+        el("span", { class: "muted" }, slicer.version || ""),
+      ),
+    );
+  };
+
+  const scoreCell = (run) =>
+    el(
+      "span",
+      { class: "score-pair" },
+      printTile(ctx.runStatus(run)),
+      el("span", { class: ctx.isOk(run) ? null : "bad" }, ctx.isOk(run) ? fmt.number(run.oracle_score, 1) : "–"),
+    );
   const body = pairs.map(([left, right]) =>
     el(
       "tr",
       null,
-      el("td", null, ctx.caseTitle(left.case)),
-      el("td", null, left.support_mode),
-      el("td", null, left.platform === right.platform ? left.platform : `${left.platform} / ${right.platform}`),
-      cells(ctx.single(left), ctx.single(right), fmt.ms, true),
-      cells(left.wall_mt_ms, right.wall_mt_ms, fmt.ms, true),
-      cells(ctx.memory(left), ctx.memory(right), fmt.number, true),
-      neutral(left.filament_g, right.filament_g, (value) => fmt.number(value, 1)),
-      neutral(left.planner_print_time_s, right.planner_print_time_s, fmt.duration),
-      ctx.isOk(left) && ctx.isOk(right)
-        ? cells(score(left), score(right), (value) => fmt.number(value, 1), false, true)
-        : [left, right].map((run, index) =>
-            el(
-              "td",
-              { class: `num${index ? "" : " start"}${ctx.isOk(run) ? "" : " bad"}` },
-              ctx.isOk(run) ? fmt.number(run.oracle_score, 1) : fmt.words(run.status),
-            ),
-          ),
-      onlyIn(ctx, left, right),
-      onlyIn(ctx, right, left),
+      el("td", { class: "case" }, ctx.caseTitle(left.case), left.platform === right.platform ? null : el("small", null, `${left.platform} / ${right.platform}`)),
+      pulls.map((pull, index) =>
+        el(
+          "td",
+          null,
+          tug(pull.read(left), pull.read(right), pull.reach, [a, b], {
+            ...pull,
+            failed: index ? null : [left, right].map((run) => (ctx.isOk(run) ? null : fmt.words(run.status))),
+          }),
+        ),
+      ),
+      el("td", { class: "scores" }, el("div", null, scoreCell(left), scoreCell(right))),
+      el("td", { class: "only" }, onlyIn(ctx, left, right)),
+      el("td", { class: "only" }, onlyIn(ctx, right, left)),
     ),
   );
-  const group = (label, span) => el("th", { class: "num start", colspan: span, scope: "colgroup" }, label);
-  const sub = (label, start) => el("th", { class: `num${start ? " start" : ""}`, scope: "col" }, label);
-
+  const mark = (index) => spool(slicers[index], 18);
   const node = el(
     "div",
     { class: "compare" },
     el(
       "div",
-      { class: "controls" },
-      dropdown("Slicer A", options, a, (value) => ctx.set({ a: value, b }), "compare-a"),
-      dropdown("Slicer B", options, b, (value) => ctx.set({ a, b: value }), "compare-b"),
-    ),
-    el(
-      "section",
-      { class: "scroll" },
+      { class: "ring" },
+      picker(0),
       el(
-        "table",
-        null,
-        el(
-          "thead",
-          null,
-          el("tr", null, el("th", null), measures.map((measure) => el("th", { class: "num", scope: "col" }, measure.label))),
-        ),
-        el("tbody", null, summaryRow(titleA, "left"), summaryRow(titleB, "right"), summaryRow("A vs B", "delta", true)),
+        "button",
+        { type: "button", class: "key swap", "aria-label": "Swap", "data-key": "compare-swap", onclick: () => ctx.set({ a: b, b: a }) },
+        "⇄",
       ),
+      picker(1),
     ),
+    el("div", { class: "duels" }, measures.map((measure) => duel(measure, [a, b], slicers))),
     el(
-      "section",
-      { class: "scroll", "data-scroll": "compare" },
-      pairs.length
-        ? el(
-            "table",
-            null,
-            el(
-              "thead",
-              null,
-              el(
-                "tr",
-                { class: "group" },
-                el("th", { colspan: 3 }),
-                group("1T (ms)", 3),
-                group("MT (ms)", 3),
-                group("Peak RAM (MB)", 3),
-                group("Filament (g)", 2),
-                group("Print time", 2),
-                group("Correctness", 2),
-                el("th", { class: "start", colspan: 2, scope: "colgroup" }, "Unique faults"),
-              ),
-              el(
-                "tr",
-                null,
-                ["Model", "Support", "Platform"].map((label) => el("th", { scope: "col" }, label)),
-                [3, 3, 3, 2, 2, 2].flatMap((span) => [sub("A", true), sub("B"), span === 3 ? sub("A / B") : null]),
-                el("th", { class: "start", scope: "col" }, "A"),
-                el("th", { class: "start", scope: "col" }, "B"),
-              ),
-            ),
-            el("tbody", null, body),
-          )
-        : el("div", { class: "empty" }, "No matching runs"),
+      "div",
+      { class: "controls" },
+      segments("Show", [["slicing", "Slicing"], ["print", "Print"]], printing ? "print" : "slicing", (group) => ctx.set({ group }), "group"),
     ),
+    pairs.length
+      ? el(
+          "section",
+          { class: "slab board-slab" },
+          el(
+            "div",
+            { class: "scroll", "data-scroll": "compare" },
+            el(
+              "table",
+              { class: "bouts" },
+              el(
+                "thead",
+                null,
+                el(
+                  "tr",
+                  null,
+                  el("th", { scope: "col" }, "Model"),
+                  pulls.map((pull) => el("th", { scope: "col" }, el("span", { class: "tug-head" }, mark(0), pull.label, mark(1)))),
+                  el("th", { scope: "col", class: "scores" }, "Correctness"),
+                  el("th", { scope: "col" }, el("span", { class: "only-head" }, mark(0), "Unique faults")),
+                  el("th", { scope: "col" }, el("span", { class: "only-head" }, mark(1), "Unique faults")),
+                ),
+              ),
+              el("tbody", null, body),
+            ),
+          ),
+        )
+      : el("div", { class: "empty" }, "No matching runs"),
   );
   return { node, mounted: () => {} };
 }
