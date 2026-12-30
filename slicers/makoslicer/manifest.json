@@ -1,0 +1,16 @@
+{
+  "name": "makoslicer",
+  "display_name": "MakoSlicer",
+  "kind": "native",
+  "language": "blood",
+  "version": "0.1.0",
+  "repo": "https://github.com/amitabhsh/makoslicer",
+  "platforms": ["linux-x64", "macos-arm64"],
+  "capabilities": {
+    "threads": false,
+    "supports": true,
+    "profiles": ["standard", "supports", "tree", "fine", "functional", "everyday"],
+    "formats": ["stl", "3mf", "obj"]
+  },
+  "entry": "adapter.py"
+}
