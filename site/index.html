@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>slicerBench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+<h1>slicerBench</h1>
+<nav id="tabs" class="tabs" aria-label="Views"></nav>
+<div id="meta" class="meta"></div>
+</header>
+<div id="filters" class="filters"></div>
+<main id="view"></main>
+<div id="tooltip" class="tooltip" hidden></div>
+<dialog id="viewer" class="viewer">
+<div class="viewer-bar"><span id="viewer-title"></span><button type="button" id="viewer-close">Close</button></div>
+<div id="viewer-body" class="viewer-body"></div>
+</dialog>
+</body>
+</html>
