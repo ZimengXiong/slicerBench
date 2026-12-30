@@ -1,0 +1,16 @@
+{
+  "name": "curaengine",
+  "display_name": "CuraEngine",
+  "kind": "native",
+  "language": "cpp",
+  "version": "5.14.1",
+  "repo": "https://github.com/Ultimaker/CuraEngine",
+  "platforms": ["linux-x64", "macos-arm64", "windows-x64"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl"]
+  },
+  "entry": "adapter.py"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "pancakeslicer",
+  "display_name": "PancakeSlicer",
+  "kind": "native",
+  "language": "cpp",
+  "version": "0.6.2-dev",
+  "repo": "https://github.com/ZimengXiong/PancakeSlicer",
+  "platforms": ["linux-x64", "macos-arm64", "windows-x64"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl", "3mf"]
+  },
+  "entry": "adapter.py"
+}
