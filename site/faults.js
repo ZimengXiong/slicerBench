@@ -1,4 +1,4 @@
-import { CATEGORY, dropdown, el, fmt, glyph, linearTicks, paint, segments, severity, spool, svg, textWidth } from "./charts.js";
+import { CATEGORY, dropdown, el, fmt, glyph, linearTicks, paint, segments, severity, spool, svg, textWidth } from "./charts.js?v=2";
 
 const OFFENDING = "#e0412f";
 const EXTRUSION = "#a3aab6";
