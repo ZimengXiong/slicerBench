@@ -1,4 +1,4 @@
-import { el, faultLinks, fmt, geomean, logo, mean, present, segments } from "./charts.js?v=4";
+import { drawPairs, el, faultLinks, fmt, geomean, hue, logo, mean, mountPlots, plot, present, segments } from "./charts.js?v=5";
 
 const HOST = { wasm: "linux-x64" };
 
@@ -8,7 +8,10 @@ function pairRuns(ctx, a, b) {
   const runs = ctx.runsFor({ anyKind: true });
   const right = new Map();
   for (const run of runs) if (run.slicer === b) right.set(pairKey(run), run);
-  return runs.filter((run) => run.slicer === a && right.has(pairKey(run))).map((run) => [run, right.get(pairKey(run))]);
+  return runs
+    .filter((run) => run.slicer === a && right.has(pairKey(run)))
+    .sort((one, two) => ctx.casePlace(one) - ctx.casePlace(two))
+    .map((run) => [run, right.get(pairKey(run))]);
 }
 
 function onlyIn(ctx, run, other) {
@@ -47,6 +50,13 @@ function difference(left, right, { higher, points, digits = 0, neutral, percent 
   if (percent) text = `${fmt.signed(right ? ((left - right) / right) * 100 : null)}%`;
   return el("span", { class: tone }, text);
 }
+
+const CHARTS = {
+  "1t": { label: "Speed (1T)", read: (ctx, run) => ctx.single(run), show: fmt.time, mode: "log" },
+  mt: { label: "Speed (MT)", read: (ctx, run) => run.wall_mt_ms, show: fmt.time, mode: "log" },
+  memory: { label: "Peak RAM", read: (ctx, run) => ctx.memory(run), show: fmt.megabytes, mode: "log" },
+  score: { label: "Correctness", read: (ctx, run) => run.oracle_score, show: (value) => fmt.number(value), mode: "score", higher: true },
+};
 
 export function renderCompare(ctx) {
   const { state, data } = ctx;
@@ -124,6 +134,8 @@ export function renderCompare(ctx) {
     );
   };
   const mark = (index) => el("span", { class: "who" }, logo(slicers[index], 16), el("span", null, slicers[index].display_name));
+  const small = (index) =>
+    el("th", { scope: "col", class: "num", "aria-label": slicers[index].display_name }, logo(slicers[index], 16));
   const value = (text, leads) => (leads ? el("b", null, text) : text);
 
   const summary = el(
@@ -136,8 +148,8 @@ export function renderCompare(ctx) {
         "tr",
         null,
         el("th", { scope: "col" }, `${done.length} models`),
-        el("th", { scope: "col", class: "num" }, mark(0)),
-        el("th", { scope: "col", class: "num" }, mark(1)),
+        small(0),
+        small(1),
         el("th", { scope: "col", class: "num" }, "Difference"),
       ),
     ),
@@ -156,6 +168,44 @@ export function renderCompare(ctx) {
         );
       }),
     ),
+  );
+
+  const metric = CHARTS[state.pair] && (state.pair !== "mt" || hasThreads) ? state.pair : "1t";
+  const chart = CHARTS[metric];
+  const colors = [a, b].map(hue);
+  const paired = {
+    ...chart,
+    colors,
+    names: slicers.map((slicer) => slicer.display_name),
+    rows: pairs.map((pair) => ({
+      title: ctx.caseTitle(pair[0].case),
+      short: ctx.shortTitle(pair[0].case),
+      values: pair.map((run) => (ctx.isOk(run) ? chart.read(ctx, run) : null)),
+      states: pair.map((run) => (ctx.isOk(run) ? "–" : fmt.words(run.status))),
+    })),
+  };
+  const visual = el(
+    "section",
+    null,
+    el(
+      "div",
+      { class: "tools" },
+      segments(
+        "Metric",
+        Object.entries(CHARTS).map(([id, { label }]) => [id, label, { disabled: id === "mt" && !hasThreads }]),
+        metric,
+        (pair) => ctx.set({ pair }),
+        "pair",
+      ),
+      el(
+        "div",
+        { class: "legend" },
+        slicers.map((slicer, index) =>
+          el("span", null, el("span", { class: "key", style: `background:${colors[index]}` }), slicer.display_name),
+        ),
+      ),
+    ),
+    pairs.length ? plot((host) => drawPairs(host, paired), pairs.length * 38 + 26) : el("div", { class: "empty" }, "No matching runs"),
   );
 
   const body = pairs.map(([left, right]) =>
@@ -182,7 +232,6 @@ export function renderCompare(ctx) {
       el("td", { class: "only" }, onlyIn(ctx, right, left)),
     ),
   );
-  const small = (index) => el("th", { scope: "col", class: "num" }, logo(slicers[index], 16));
   const node = el(
     "div",
     { class: "compare" },
@@ -193,7 +242,7 @@ export function renderCompare(ctx) {
       el("button", { type: "button", "data-key": "compare-swap", onclick: () => ctx.set({ a: b, b: a }) }, "Swap"),
       picker(1),
     ),
-    summary,
+    el("div", { class: "showdown" }, visual, summary),
     el(
       "div",
       { class: "controls" },
@@ -228,7 +277,7 @@ export function renderCompare(ctx) {
             el("tbody", null, body),
           ),
         )
-      : el("div", { class: "empty" }, "No matching runs"),
+      : null,
   );
-  return { node, mounted: () => {} };
+  return { node, mounted: mountPlots };
 }

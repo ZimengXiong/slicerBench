@@ -9,20 +9,35 @@ import {
   mean,
   median,
   present,
-  renderCharts,
+  renderOverview,
   segments,
   showTip,
   stopCharts,
-} from "./charts.js?v=4";
-import { renderCompare } from "./compare.js?v=4";
-import { renderFaults, stopFaults } from "./faults.js?v=4";
+} from "./charts.js?v=5";
+import { renderCompare } from "./compare.js?v=5";
+import { renderFaults, stopFaults } from "./faults.js?v=5";
 
 const VIEWS = [
+  ["overview", "Overview"],
   ["leaderboard", "Leaderboard"],
-  ["charts", "Charts"],
   ["faults", "Fault Explorer"],
   ["compare", "Head-to-Head"],
 ];
+const ALIASES = { charts: "overview" };
+const SHORT_TITLES = {
+  cube_20: "Cube",
+  thin_wall_comb: "Thin wall",
+  bridge_span: "Bridge",
+  overhang_tower: "Overhang+",
+  hollow_ring_holes: "Holes",
+  benchy: "Benchy",
+  pi4_case: "Pi 4",
+  mini_z_bottom: "MINI Z",
+  gridfinity_5x3: "Gridfinity",
+  nema23_gearbox: "Gearbox",
+  moon_tycho: "Moon",
+  so101_arm_supports: "SO-101+",
+};
 const PLATFORMS = ["linux-x64", "macos-arm64", "windows-x64", "wasm"];
 const HOST = { wasm: "linux-x64" };
 const GRADES = [
@@ -33,7 +48,7 @@ const GRADES = [
 ];
 const LANGUAGES = { cpp: "C++", rust: "Rust", swift: "Swift", js: "JS", javascript: "JS", asm: "ASM", go: "Go", zig: "Zig", c: "C", blood: "Blood", wasm: "WASM" };
 const DEFAULTS = {
-  view: "leaderboard",
+  view: "overview",
   platform: "all",
   kind: "all",
   support: "all",
@@ -41,6 +56,7 @@ const DEFAULTS = {
   sort: "score",
   dir: "desc",
   open: "",
+  rank: "1t",
   metric: "1t",
   scale: "log",
   chosen: "",
@@ -51,6 +67,7 @@ const DEFAULTS = {
   fault: "",
   a: "",
   b: "",
+  pair: "1t",
   group: "slicing",
 };
 
@@ -75,10 +92,13 @@ const size = (run) => {
 };
 const slicerTitle = (name) => slicers.get(name)?.display_name || name;
 const caseTitle = (id) => caseTitles.get(id) || id;
+const shortTitle = (id) => SHORT_TITLES[id] || caseTitle(id);
+const casePlace = (run) => caseOrder.get(run.case) ?? caseOrder.size;
 const caseKey = (run) => [run.case, run.support_mode, run.profile].join("|");
 
 function readHash() {
-  const [view, query] = location.hash.slice(1).split("?");
+  const [name, query] = location.hash.slice(1).split("?");
+  const view = ALIASES[name] || name;
   const next = { ...DEFAULTS };
   if (VIEWS.some(([id]) => id === view)) next.view = view;
   for (const [key, value] of new URLSearchParams(query || "")) if (key in DEFAULTS && key !== "view") next[key] = value;
@@ -100,14 +120,14 @@ function set(patch, push = false) {
   if (push) window.scrollTo(0, 0);
 }
 
-function runsFor({ anyKind = false } = {}) {
+function runsFor({ anyKind = false, anyCase = false } = {}) {
   return data.runs.filter(
     (run) =>
       slicers.has(run.slicer) &&
       (state.platform === "all" || run.platform === state.platform) &&
       (anyKind || state.kind === "all" || slicers.get(run.slicer).kind === state.kind) &&
       (state.support === "all" || run.support_mode === state.support) &&
-      (state.case === "all" || run.case === state.case),
+      (anyCase || state.case === "all" || run.case === state.case),
   );
 }
 
@@ -352,10 +372,9 @@ function breakdown(row) {
     ["Δ%", (run) => fmt.signed(run.print_time_delta_pct), true],
     ["G-code lines", (run) => fmt.number(run.gcode_lines), true],
   ];
-  const place = (run) => caseOrder.get(run.case) ?? caseOrder.size;
   const runs = [...row.runs].sort(
     (a, b) =>
-      place(a) - place(b) ||
+      casePlace(a) - casePlace(b) ||
       a.support_mode.localeCompare(b.support_mode) ||
       PLATFORMS.indexOf(a.platform) - PLATFORMS.indexOf(b.platform),
   );
@@ -378,6 +397,11 @@ function reveal(name) {
     .querySelector(`[data-key="row:${CSS.escape(name)}"]`)
     ?.closest("tr")
     .scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+}
+
+function openBreakdown(name) {
+  set({ view: "leaderboard", open: name }, true);
+  reveal(name);
 }
 
 function leaders(rows) {
@@ -568,14 +592,18 @@ function render() {
     visibleFaults,
     runFaults,
     countFaults,
+    openFault,
+    openBreakdown,
     slicerTitle,
     caseTitle,
+    shortTitle,
+    casePlace,
     isOk,
     single,
     memory,
     size,
   };
-  const renderers = { leaderboard: renderLeaderboard, charts: renderCharts, faults: renderFaults, compare: renderCompare };
+  const renderers = { overview: renderOverview, leaderboard: renderLeaderboard, faults: renderFaults, compare: renderCompare };
   const page = renderers[state.view](ctx);
   view.replaceChildren(page.node);
   page.mounted();
@@ -588,10 +616,12 @@ function render() {
 }
 
 function index(bundle) {
+  const known = Object.keys(SHORT_TITLES);
+  const order = ({ id }) => (known.includes(id) ? known.indexOf(id) : known.length);
   data = {
     ...bundle,
     slicers: (bundle.slicers || []).map((slicer) => ({ ...slicer, display_name: slicer.display_name || slicer.name })),
-    cases: bundle.cases || [],
+    cases: [...(bundle.cases || [])].sort((a, b) => order(a) - order(b)),
     runs: bundle.runs || [],
     faults: bundle.faults || [],
   };
@@ -628,13 +658,19 @@ async function start() {
     if (event.target === viewer) viewer.close();
   });
   document.getElementById("viewer-close").addEventListener("click", () => viewer.close());
+  const load = () => {
+    state = readHash();
+    if (location.hash.slice(1).split("?")[0] in ALIASES) writeHash();
+    render();
+  };
   window.addEventListener("popstate", () => {
     viewer.close();
-    state = readHash();
-    render();
+    load();
   });
-  state = readHash();
-  render();
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.view === "overview" && state.chosen) set({ chosen: "" });
+  });
+  load();
 }
 
 start().catch((error) => {
