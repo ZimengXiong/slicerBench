@@ -1,0 +1,16 @@
+{
+  "name": "pancakeasm",
+  "display_name": "PancakeASM",
+  "kind": "native",
+  "language": "asm",
+  "version": "2.4",
+  "repo": "https://github.com/ZimengXiong/PancakeSlicer/tree/PancakeASM",
+  "platforms": ["linux-x64", "macos-arm64"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl"]
+  },
+  "entry": "adapter.py"
+}

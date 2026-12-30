@@ -1,0 +1,16 @@
+{
+  "name": "_template",
+  "display_name": "My Slicer",
+  "kind": "native",
+  "language": "cpp",
+  "version": "1.0.0",
+  "repo": "https://github.com/owner/myslicer",
+  "platforms": ["linux-x64", "macos-arm64", "windows-x64"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl"]
+  },
+  "entry": "adapter.py"
+}

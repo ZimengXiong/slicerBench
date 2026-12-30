@@ -1,0 +1,16 @@
+{
+  "name": "prusaslicer",
+  "display_name": "PrusaSlicer",
+  "kind": "native",
+  "language": "cpp",
+  "version": "2.9.8",
+  "repo": "https://github.com/prusa3d/PrusaSlicer",
+  "platforms": ["linux-x64", "macos-arm64", "windows-x64"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl", "3mf"]
+  },
+  "entry": "adapter.py"
+}

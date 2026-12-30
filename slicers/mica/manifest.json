@@ -1,0 +1,16 @@
+{
+  "name": "mica",
+  "display_name": "Mica",
+  "kind": "native",
+  "language": "rust",
+  "version": "0.0.6",
+  "repo": "https://github.com/steenfeldt/mica-slicer",
+  "platforms": ["linux-x64", "macos-arm64"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl", "3mf"]
+  },
+  "entry": "adapter.py"
+}

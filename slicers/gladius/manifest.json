@@ -1,0 +1,16 @@
+{
+  "name": "gladius",
+  "display_name": "Gladius",
+  "kind": "native",
+  "language": "rust",
+  "version": "0.3.0a",
+  "repo": "https://github.com/GladiusSlicer/GladiusSlicer",
+  "platforms": ["linux-x64", "windows-x64"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl", "3mf"]
+  },
+  "entry": "adapter.py"
+}

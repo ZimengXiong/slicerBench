@@ -1,0 +1,16 @@
+{
+  "name": "orcaslicer",
+  "display_name": "OrcaSlicer",
+  "kind": "native",
+  "language": "cpp",
+  "version": "2.5.4",
+  "repo": "https://github.com/OrcaSlicer/OrcaSlicer",
+  "platforms": ["linux-x64", "macos-arm64", "windows-x64"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl", "3mf"]
+  },
+  "entry": "adapter.py"
+}

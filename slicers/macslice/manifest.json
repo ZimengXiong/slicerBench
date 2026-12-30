@@ -1,0 +1,16 @@
+{
+  "name": "macslice",
+  "display_name": "MacSlice",
+  "kind": "native",
+  "language": "swift",
+  "version": "6185076",
+  "repo": "https://github.com/dshills/MacSlice",
+  "platforms": ["macos-arm64"],
+  "capabilities": {
+    "threads": false,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl"]
+  },
+  "entry": "adapter.py"
+}
