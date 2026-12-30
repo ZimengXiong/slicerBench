@@ -24,9 +24,9 @@ import {
   spool,
   still,
   stopCharts,
-} from "./charts.js?v=2";
-import { renderCompare } from "./compare.js?v=2";
-import { renderFaults, stopFaults } from "./faults.js?v=2";
+} from "./charts.js?v=3";
+import { renderCompare } from "./compare.js?v=3";
+import { renderFaults, stopFaults } from "./faults.js?v=3";
 
 const VIEWS = [
   ["leaderboard", "Leaderboard"],

@@ -1,4 +1,4 @@
-import { CATEGORY, dropdown, el, fmt, glyph, linearTicks, paint, segments, severity, spool, svg, textWidth } from "./charts.js?v=2";
+import { CATEGORY, dropdown, el, fmt, glyph, linearTicks, paint, segments, severity, spool, svg, textWidth } from "./charts.js?v=3";
 
 const OFFENDING = "#e0412f";
 const EXTRUSION = "#a3aab6";
@@ -450,7 +450,7 @@ export function renderFaults(ctx) {
                 el(
                   "span",
                   { class: "fault-slicer" },
-                  spool(ctx.slicers.get(fault.slicer) || { name: fault.slicer }, 16),
+                  spool(data.slicers.find((item) => item.name === fault.slicer) || { name: fault.slicer }, 16),
                   ctx.slicerTitle(fault.slicer),
                 ),
                 el("span", { class: "muted" }, ctx.caseTitle(fault.case)),

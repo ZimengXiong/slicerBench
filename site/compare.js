@@ -1,4 +1,4 @@
-import { el, faultChip, fmt, geomean, groupFaults, mean, paint, present, printTile, segments, spool } from "./charts.js?v=2";
+import { el, faultChip, fmt, geomean, groupFaults, mean, paint, present, printTile, segments, spool } from "./charts.js?v=3";
 
 const HOST = { wasm: "linux-x64" };
 
