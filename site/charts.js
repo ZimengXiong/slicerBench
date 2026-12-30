@@ -8,7 +8,7 @@ function build(node, props, children) {
     else if (key === "selected" || (key === "value" && node.tagName !== "BUTTON")) node[key] = value;
     else node.setAttribute(key, value === true ? "" : value);
   }
-  node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+  node.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false));
   return node;
 }
 
@@ -95,189 +95,36 @@ export function dropdown(label, options, current, pick, key) {
   );
 }
 
-const FILAMENTS = {
-  bambustudio: "#0b8a4b",
-  bambu_wasm: "#4fd09a",
-  curaengine: "#1f56e0",
-  curawasm: "#86a8ff",
-  orcaslicer: "#0a7ea0",
-  orca_wasm: "#3cc4e6",
-  pancakeasm: "#fb5a1c",
-  pancakeslicer: "#f2ab12",
-  pancakewasm: "#a85a0a",
-  makoslicer: "#c2123f",
-  mica: "#f78bb4",
-  prusaslicer: "#7a2fd6",
-  superslicer: "#d433b8",
-  kirimoto: "#8fbd12",
-  gladius: "#4b5563",
-};
-const SPARES = ["#e2725b", "#5b8c5a", "#5e60ce", "#b08968", "#118ab2", "#9d4edd", "#d62839", "#6a994e"];
-
-export const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-export function filament(name) {
-  if (FILAMENTS[name]) return FILAMENTS[name];
-  let sum = 0;
-  for (const letter of String(name)) sum = (sum * 31 + letter.charCodeAt(0)) >>> 0;
-  return SPARES[sum % SPARES.length];
-}
-
-export const paint = (name) => `--c:${filament(name)}`;
-
-const LOGO_SLICERS = new Set([
-  "orcaslicer", "orca_wasm", "prusaslicer", "bambustudio", "bambu_wasm",
-  "curaengine", "curawasm", "superslicer", "pancakeslicer", "pancakeasm",
-  "pancakewasm", "mica", "gladius", "macslice", "kirimoto", "makoslicer",
-]);
-
-function fallbackSpool(slicer, size) {
-  const props = { class: "icon", width: size, height: size, viewBox: "0 0 24 26", style: paint(slicer.name), "aria-hidden": "true" };
-  if (slicer.kind === "wasm") {
-    const side = (top, tall, left) => {
-      const x = left ? 2 : 22;
-      return `M${x} ${top}L12 ${top + 5.5}v${tall}L${x} ${top + tall}z`;
-    };
-    return svg(
-      "svg",
-      props,
-      [16.4, 12.3].map((top) => [
-        svg("path", { class: "f1", d: side(top - 1, 3.6, true) }),
-        svg("path", { class: "f3", d: side(top - 1, 3.6, false) }),
-      ]).flat(),
-      svg(
-        "g",
-        { class: "lid" },
-        svg("path", { class: "f1", d: side(7.2, 3.6, true) }),
-        svg("path", { class: "f3", d: side(7.2, 3.6, false) }),
-        svg("path", { class: "f0", d: "M12 1.700L22 7.200L12 12.700L2 7.200z" }),
-      ),
-    );
-  }
-  return svg(
-    "svg",
-    props,
-    svg("circle", { class: "rim", cx: 12, cy: 14.2, r: 11 }),
-    svg("circle", { class: "flange", cx: 12, cy: 12, r: 11 }),
-    svg(
-      "g",
-      { class: "reel" },
-      svg("circle", { class: "f1", cx: 12, cy: 12, r: 9.2 }),
-      svg("circle", { class: "strand", cx: 12, cy: 12, r: 7.6 }),
-      svg("circle", { class: "strand", cx: 12, cy: 12, r: 6 }),
-      svg("circle", { class: "hub", cx: 12, cy: 12, r: 4.4 }),
-      [0, 120, 240].map((turn) =>
-        svg("circle", { class: "hole", cx: 12, cy: 9.7, r: 1, transform: `rotate(${turn} 12 12)` }),
-      ),
-    ),
-  );
-}
-
-export function spool(slicer, size = 22) {
-  if (!slicer?.name || !LOGO_SLICERS.has(slicer.name)) return fallbackSpool(slicer || { name: "unknown" }, size);
-  const isWasm = slicer.kind === "wasm";
-  const wrap = el("span", {
-    class: `slicer-mark${isWasm ? " wasm" : ""}${size >= 40 ? " large" : ""}`,
-    style: `${paint(slicer.name)};width:${size}px;height:${size}px`,
-    "aria-hidden": "true",
-  });
-  const img = el("img", { class: "slicer-logo", src: `logos/${slicer.name}.png`, alt: "", decoding: "async" });
-  img.addEventListener("error", () => wrap.replaceWith(fallbackSpool(slicer, size)), { once: true });
-  wrap.append(img);
-  if (isWasm && size >= 26) wrap.append(el("span", { class: "wasm-pip" }, "W"));
-  return wrap;
-}
-
-export function bead(percent, color) {
-  return el(
-    "span",
-    { class: present(percent) ? "track" : "track none", "aria-hidden": "true" },
-    present(percent) ? el("span", { class: "bead", style: `--w:${percent.toFixed(2)}%${color ? `;--c:${color}` : ""}` }) : null,
-  );
-}
-
-export function logScale(values) {
-  const known = values.filter((value) => present(value) && value > 0);
-  if (!known.length) return () => null;
-  const low = Math.log(Math.min(...known));
-  const span = Math.log(Math.max(...known)) - low;
-  return (value) => (present(value) && value > 0 ? 5 + 95 * (span ? (Math.log(value) - low) / span : 1) : null);
-}
-
-const STACKS = {
-  clean: [[2, 11.6], [2, 8.4], [2, 5.2], [2, 2]],
-  minor: [[2, 11.6], [2, 8.4], [3.8, 5.2], [2, 2]],
-  major: [[1, 11.6], [1, 8.4], [4.6, 5.2], [4.6, 2]],
-  failed: [[2, 11.6]],
-  none: [],
+const HUES = {
+  bambustudio: "#15803d",
+  bambu_wasm: "#4d9f6b",
+  curaengine: "#1d4ed8",
+  curawasm: "#5b83d6",
+  orcaslicer: "#0f766e",
+  orca_wasm: "#4a9a94",
+  pancakeasm: "#c2410c",
+  pancakeslicer: "#b7791f",
+  pancakewasm: "#8a5a2b",
+  makoslicer: "#be185d",
+  mica: "#6d4fc4",
+  prusaslicer: "#d9622b",
+  superslicer: "#0891b2",
+  kirimoto: "#8a8f1a",
+  gladius: "#525252",
 };
 
-export function printTile(status, size = 16) {
-  return svg(
-    "svg",
-    { class: `print ${status}`, width: size, height: (size * 17) / 15, viewBox: "0 0 15 17", "aria-hidden": "true" },
-    svg("rect", { class: "bed", x: 0.5, y: 15.2, width: 14, height: 1.4, rx: 0.7 }),
-    STACKS[status].map(([x, y]) => svg("rect", { class: "strip", x, y, width: 10.4, height: 2.9, rx: 1.2 })),
-  );
+export const hue = (name) => HUES[name] || "#737373";
+
+export function logo(slicer, size = 18) {
+  const image = el("img", { class: "logo", src: `logos/${slicer?.name}.png`, width: size, height: size, alt: "" });
+  image.addEventListener("error", () => (image.style.visibility = "hidden"), { once: true });
+  return image;
 }
 
-const GLYPHS = {
-  double_extrusion: ["2,18,20", "2,14,20", "2,10,14", "8,7.500,14,x"],
-  overfill: ["5,18,14", "5,14,14", "1,10,22,x", "5,6,14"],
-  hollow_slit_wall: ["2,18,8", "14,18,8", "2,14,8", "14,14,8", "2,10,8", "14,10,8", "2,6,20,x"],
-  free_bridge_end: ["2,18,6", "2,14,6", "2,10,6", "2,6,19,x"],
-  floating_extrusion: ["3,18,18", "3,14,18", "6,6,12,x"],
-  welded_support: ["2,18,9", "2,14,9", "2,10,9", "11,18,3,x", "11,14,3,x", "14,18,8,s", "14,14,8,s"],
-  mid_air_support: ["2,18,20", "7,10,10,x", "7,6,10,x"],
-  stray_exterior_support: ["2,18,11", "2,14,11", "2,10,11", "17,18,5,x", "17,14,5,x"],
-  stray_plastic: ["2,18,12", "2,14,12", "2,10,12", "18,18,4,x"],
-  missing_island: ["2,18,20", "2,14,6", "2,10,6", "16,14,6,o", "16,10,6,o"],
-};
+export const who = (slicer, size = 18) =>
+  el("span", { class: "who" }, logo(slicer, size), el("span", null, slicer?.display_name || slicer?.name || NONE));
 
-export const CATEGORY = {
-  geometry: "#1f56e0",
-  volume: "#d9480f",
-  air_grounding: "#0a7ea0",
-  supports: "#7a2fd6",
-  firmware_motion: "#b8268f",
-};
-
-export function glyph(fault, size = 28) {
-  const strips = GLYPHS[fault.fault_class] || ["2,18,14", "2,14,14", "7,10,14,x", "7,6,14,x"];
-  return svg(
-    "svg",
-    {
-      class: "glyph",
-      width: size,
-      height: size,
-      viewBox: "0 2.5 24 22",
-      style: `--c:${CATEGORY[fault.category] || "#4b5563"}`,
-      "aria-hidden": "true",
-    },
-    strips.map((strip) => {
-      const [x, y, width, role] = strip.split(",");
-      return svg("rect", { class: `strip ${role || ""}`, x, y, width, height: 3.5, rx: Math.min(1.6, width / 2) });
-    }),
-  );
-}
-
-export function faultChip(faults, open) {
-  const major = faults.some((fault) => fault.severity === "major");
-  return el(
-    "button",
-    {
-      type: "button",
-      class: `chip ${major ? "major" : "minor"}`,
-      onclick: (event) => {
-        event.stopPropagation();
-        open(faults[0]);
-      },
-    },
-    glyph(faults[0], 16),
-    fmt.words(faults[0].fault_class),
-    faults.length > 1 ? el("b", null, `x${faults.length}`) : null,
-  );
-}
+export const severity = (level) => el("span", { class: level === "major" ? "bad" : "warn" }, level);
 
 export function groupFaults(faults) {
   const groups = new Map();
@@ -285,152 +132,40 @@ export function groupFaults(faults) {
   return [...groups.values()];
 }
 
-export const severity = (level) => el("span", { class: `sev ${level}` }, level);
-
-export function skyline(items, pick) {
-  const step = 11;
-  const wide = 8;
-  const deep = 4;
-  const tall = 66;
-  const width = items.length * step + deep + 4;
-  const floor = tall + deep + 2;
-  return svg(
-    "svg",
-    { class: "skyline", width, height: floor + 5, viewBox: `0 0 ${width} ${floor + 5}`, "aria-hidden": "true" },
-    svg("path", { class: "deck", d: `M0 ${floor}l${deep + 2} ${-deep - 2}h${width - deep - 2}l${-deep - 2} ${deep + 2}z` }),
-    svg("rect", { class: "lip", x: 0, y: floor, width: width - deep - 2, height: 3 }),
-    svg("path", { class: "lip side", d: `M${width - deep - 2} ${floor}l${deep + 2} ${-deep - 2}v3l${-deep - 2} ${deep + 2}z` }),
-    items.map((item, index) => {
-      const x = 2 + index * step;
-      const high = Math.max(4, item.share * tall);
-      const y = floor - 1 - high;
-      const lines = [];
-      for (let line = floor - 5; line > y + 2; line -= 4) lines.push(`M${x} ${line}h${wide}`);
-      return svg(
-        "g",
+export function faultLinks(faults, open) {
+  const groups = groupFaults(faults);
+  if (!groups.length) return el("span", { class: "muted" }, NONE);
+  return el(
+    "span",
+    { class: "fault-links" },
+    groups.map((group) =>
+      el(
+        "button",
         {
-          class: "tower",
-          style: `${paint(item.name)};--i:${index}`,
-          "data-spool": item.name,
+          type: "button",
+          class: `link ${group.some((fault) => fault.severity === "major") ? "bad" : "warn"}`,
           onclick: (event) => {
             event.stopPropagation();
-            pick(item.name);
+            open(group[0]);
           },
-          onpointermove: (event) => showTip(event, el("div", { class: "tip-name" }, item.title), el("div", null, item.text)),
-          onpointerleave: hideTooltip,
         },
-        svg("rect", { class: "hit", x: x - 1, y: 0, width: step, height: floor }),
-        svg("path", { class: "f3", d: `M${x + wide} ${y}l${deep} ${-deep}v${high}l${-deep} ${deep}z` }),
-        svg("path", { class: "f0", d: `M${x} ${y}l${deep} ${-deep}h${wide}l${-deep} ${deep}z` }),
-        svg("rect", { class: "f1", x, y, width: wide, height: high }),
-        svg("path", { class: "seam", d: lines.join("") }),
-      );
-    }),
+        `${fmt.words(group[0].fault_class)}${group.length > 1 ? ` x${group.length}` : ""}`,
+      ),
+    ),
   );
-}
-
-const SHAPES = {
-  leaderboard: { sides: 4 },
-  charts: { sides: 6, radius: (t) => 0.78 + 0.26 * Math.cos(t * 5), turn: (t) => t * 1.2 },
-  faults: { sides: 4, shift: (t) => (t > 0.55 ? 0.42 : 0) },
-  compare: { sides: 26, radius: (t) => (t < 0.18 || t > 0.8 ? 1.08 : 0.7) },
-  pyramid: { sides: 4, radius: (t) => 1.1 - t * 0.95 },
-  twist: { sides: 3, radius: () => 1.1, turn: (t) => t * 1.6 },
-  dome: { sides: 26, radius: (t) => 1.1 * Math.sqrt(1 - t * t * 0.96) },
-  vase: { sides: 8, radius: (t) => 0.62 + 0.42 * Math.sin(t * 3.4 + 0.4), turn: (t) => t * 0.7 },
-};
-export const SHAPE_NAMES = Object.keys(SHAPES);
-export const COLORS = Object.values(FILAMENTS);
-
-export function emblem(host, name) {
-  const { sides, radius = () => 1, turn = () => 0, shift = () => 0 } = SHAPES[name] || SHAPES.leaderboard;
-  const layers = 13;
-  const pitch = 3.5;
-  const project = (x, y, z) => [60 + (x - y) * 0.866, 88 + (x + y) * 0.5 - z];
-  const path = (corners) => `M${corners.map((corner) => project(...corner).map((value) => value.toFixed(2)).join(" ")).join("L")}z`;
-  const shade = (percent) => `fill:color-mix(in oklab,var(--filament),#000 ${percent.toFixed(0)}%)`;
-  const plate = 33;
-  const root = svg("svg", { viewBox: "0 0 120 128", "aria-hidden": "true" });
-  root.append(
-    svg("path", { class: "plate-side", d: path([[-plate, plate, 0], [plate, plate, 0], [plate, plate, -4], [-plate, plate, -4]]) }),
-    svg("path", { class: "plate-side dark", d: path([[plate, plate, 0], [plate, -plate, 0], [plate, -plate, -4], [plate, plate, -4]]) }),
-    svg("path", { class: "plate", d: path([[-plate, -plate, 0], [plate, -plate, 0], [plate, plate, 0], [-plate, plate, 0]]) }),
-  );
-  for (let line = -22; line <= 22; line += 11) {
-    root.append(
-      svg("path", { class: "plate-grid", d: path([[line, -plate, 0], [line, plate, 0]]) }),
-      svg("path", { class: "plate-grid", d: path([[-plate, line, 0], [plate, line, 0]]) }),
-    );
-  }
-  root.append(
-    svg("path", { class: "axis x", d: path([[-plate, plate, 0], [-plate + 17, plate, 0]]) }),
-    svg("path", { class: "axis y", d: path([[-plate, plate, 0], [-plate, plate - 17, 0]]) }),
-    svg("path", { class: "axis z", d: path([[-plate, plate, 0], [-plate, plate, 17]]) }),
-  );
-  for (let layer = 0; layer < layers; layer += 1) {
-    const t = layer / (layers - 1);
-    const size = 23 * radius(t);
-    const base = layer * pitch;
-    const corners = Array.from({ length: sides }, (_, index) => {
-      const angle = Math.PI / 4 + turn(t) + (index * 2 * Math.PI) / sides;
-      return [Math.cos(angle) * size + shift(t) * 23, Math.sin(angle) * size - shift(t) * 10];
-    });
-    const group = svg("g", { class: "layer", style: `--i:${layer}` });
-    corners.forEach(([x1, y1], index) => {
-      const [x2, y2] = corners[(index + 1) % sides];
-      const length = Math.hypot(x2 - x1, y2 - y1) || 1;
-      const nx = (y2 - y1) / length;
-      const ny = (x1 - x2) / length;
-      if (nx + ny <= 0) return;
-      const dark = 4 + ((nx - ny) / 1.414 + 1) * 15;
-      const quad = (low, high) => path([[x1, y1, low], [x2, y2, low], [x2, y2, high], [x1, y1, high]]);
-      group.append(
-        svg("path", { d: quad(base, base + 1), style: shade(dark + 18) }),
-        svg("path", { d: quad(base + 0.9, base + pitch), style: shade(dark) }),
-      );
-    });
-    group.append(svg("path", { class: "lid", d: path(corners.map(([x, y]) => [x, y, base + pitch])) }));
-    root.append(group);
-  }
-  const top = layers * pitch;
-  const nozzle = svg(
-    "g",
-    { class: "nozzle" },
-    svg("rect", { class: "heater", x: 52, y: 66, width: 16, height: 9, rx: 1 }),
-    svg("rect", { class: "fan", x: 55, y: 59, width: 10, height: 7 }),
-    svg("path", { class: "brass", d: "M55 75h10l-3.500 6h-3z" }),
-  );
-  root.append(nozzle);
-  const rest = `translate(0px, ${-top - 2}px)`;
-  nozzle.style.transform = rest;
-  host.replaceChildren(root);
-  if (still) return;
-  const frames = [];
-  for (let layer = 0; layer < layers; layer += 1) {
-    const reach = 17 * radius(layer / (layers - 1));
-    const lift = -layer * pitch + 3;
-    frames.push(
-      { transform: `translate(${layer % 2 ? reach : -reach}px, ${lift}px)` },
-      { transform: `translate(${layer % 2 ? -reach : reach}px, ${lift}px)` },
-    );
-  }
-  frames.push({ transform: rest });
-  nozzle.animate(frames, { duration: layers * 85 + 160, easing: "linear" });
-}
-
-function placeTip(tip, x, y) {
-  tip.hidden = false;
-  const left = x + 14 + tip.offsetWidth > window.innerWidth ? x - 14 - tip.offsetWidth : x + 14;
-  const top = y + 14 + tip.offsetHeight > window.innerHeight ? y - 14 - tip.offsetHeight : y + 14;
-  tip.style.left = `${Math.max(4, left)}px`;
-  tip.style.top = `${Math.max(4, top)}px`;
 }
 
 export function showTip(event, ...children) {
   const tip = document.getElementById("tooltip");
   tip.replaceChildren(...children.filter(Boolean));
+  tip.hidden = false;
   const anchor = event.type === "focus" ? event.currentTarget.getBoundingClientRect() : null;
-  placeTip(tip, anchor ? anchor.right : event.clientX, anchor ? anchor.bottom : event.clientY);
+  const x = anchor ? anchor.right : event.clientX;
+  const y = anchor ? anchor.bottom : event.clientY;
+  const left = x + 14 + tip.offsetWidth > window.innerWidth ? x - 14 - tip.offsetWidth : x + 14;
+  const top = y + 14 + tip.offsetHeight > window.innerHeight ? y - 14 - tip.offsetHeight : y + 14;
+  tip.style.left = `${Math.max(4, left)}px`;
+  tip.style.top = `${Math.max(4, top)}px`;
 }
 
 export function hideTooltip() {
@@ -463,26 +198,20 @@ function makeAxis(values, log, start, end, count, ceiling) {
   let low = Math.min(...values);
   let high = Math.max(...values);
   if (log) {
-    const pad = Math.max((Math.log10(high) - Math.log10(low)) * 0.08, 0.08);
+    const pad = Math.max((Math.log10(high) - Math.log10(low)) * 0.11, 0.1);
     low = 10 ** (Math.log10(low) - pad);
     high = 10 ** (Math.log10(high) + pad);
     const span = Math.log(high / low);
-    const wide = Math.log10(high / low) > 2.2;
     return {
-      ticks: logTicks(low, high, wide ? [1] : [1, 2, 5]),
-      minor: logTicks(low, high, [1, 2, 3, 4, 5, 6, 7, 8, 9]),
+      ticks: logTicks(low, high, Math.log10(high / low) > 4 ? [1] : [1, 2, 5]),
       at: (value) => start + (Math.log(value / low) / span) * (end - start),
     };
   }
-  const pad = Math.max((high - low) * 0.1, high * 0.01, 0.01);
+  const pad = Math.max((high - low) * 0.08, high * 0.01, 0.01);
   low = ceiling ? low - pad : 0;
   high += pad;
-  const fits = (tick) => !ceiling || tick <= ceiling;
-  const ticks = linearTicks(low, high, count).filter(fits);
-  const step = ticks.length > 1 ? (ticks[1] - ticks[0]) / 5 : 1;
-  const minor = [];
-  for (let index = Math.ceil(low / step); index * step <= high; index += 1) if (fits(index * step)) minor.push(index * step);
-  return { ticks, minor, at: (value) => start + ((value - low) / (high - low)) * (end - start) };
+  const ticks = linearTicks(low, high, count).filter((tick) => !ceiling || tick <= ceiling);
+  return { ticks, at: (value) => start + ((value - low) / (high - low)) * (end - start) };
 }
 
 export function paretoFrontier(points, higherIsBetter) {
@@ -507,29 +236,39 @@ const overlap = (a, b) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
-const COMPASS = [[1, 0], [-1, 0], [0, -1], [0, 1], [0.8, -0.8], [0.8, 0.8], [-0.8, -0.8], [-0.8, 0.8]];
+const gap = (box, x, y) =>
+  Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
 
-function placeLabels(points, bounds, corners, pinned) {
-  const taken = points.map(({ px, py }) => ({ left: px - 9, right: px + 9, top: py - 9, bottom: py + 12, weight: 1 }));
+const trail = (fromX, fromY, toX, toY) =>
+  Array.from({ length: 13 }, (_, index) => [fromX + ((toX - fromX) * index) / 12, fromY + ((toY - fromY) * index) / 12]);
+
+const COMPASS = [[1, 0], [-1, 0], [0, -1], [0, 1], [0.8, -0.8], [0.8, 0.8], [-0.8, -0.8], [-0.8, 0.8], [1, -0.5], [1, 0.5], [-1, -0.5], [-1, 0.5]];
+
+function tryLabels(points, bounds, corners) {
+  const placed = new Map();
+  let total = 0;
+  const taken = points.map(({ px, py }) => ({ left: px - 7, right: px + 7, top: py - 7, bottom: py + 7, weight: 1 }));
   for (let index = 1; index < corners.length; index += 1) {
     const [fromX, fromY] = corners[index - 1];
     const [toX, toY] = corners[index];
     taken.push({
-      left: Math.min(fromX, toX) - 5,
-      right: Math.max(fromX, toX) + 5,
-      top: Math.min(fromY, toY) - 5,
-      bottom: Math.max(fromY, toY) + 5,
-      weight: 0.35,
+      left: Math.min(fromX, toX) - 2,
+      right: Math.max(fromX, toX) + 2,
+      top: Math.min(fromY, toY) - 2,
+      bottom: Math.max(fromY, toY) + 2,
+      weight: 0.5,
     });
   }
+  const labels = [];
+  const trails = [];
   for (const point of points) {
     const width = textWidth(point.name);
     const { px, py } = point;
     let choice = null;
-    for (const reach of [13, 27, 42, 58]) {
+    for (const reach of [10, 20, 32, 46, 62]) {
       for (const [dx, dy] of COMPASS) {
         const x = px + dx * reach;
-        const y = py + dy * (reach + (dx ? 0 : 3)) + 1;
+        const y = py + dy * (reach + (dx ? 0 : 3));
         const left = dx > 0 ? x : dx < 0 ? x - width : x - width / 2;
         const box = { left: left - 2, right: left + width + 2, top: y - 7, bottom: y + 7 };
         const outside =
@@ -537,27 +276,61 @@ function placeLabels(points, bounds, corners, pinned) {
           Math.max(0, box.right - bounds.right + 3) +
           Math.max(0, bounds.top + 3 - box.top) +
           Math.max(0, box.bottom - bounds.bottom + 3);
+        const endY = dx ? y : y - dy * 9;
+        const line = reach > 10 ? trail(px, py, x, endY) : [];
+        const crossed =
+          labels.filter((other) => line.some(([atX, atY]) => gap(other, atX, atY) < 2)).length +
+          trails.filter((other) => other.some(([atX, atY]) => gap(box, atX, atY) < 2)).length;
+        const own = gap(box, px, py);
+        const others = points.filter((other) => other !== point);
+        const near = others.filter((other) => gap(box, other.px, other.py) < own + 8).length;
+        const wrong = others.filter(
+          (other) =>
+            gap(box, other.px, other.py) < own || line.some(([atX, atY]) => Math.hypot(atX - other.px, atY - other.py) < 6),
+        ).length;
         const cost =
-          outside * 100 + (reach - 13) * 0.6 + taken.reduce((sum, other) => sum + overlap(box, other) * other.weight, 0);
-        if (!choice || cost < choice.cost) choice = { cost, box, left, baseline: y + 4, reach, x, y };
+          outside * 100 +
+          near * 24 +
+          wrong * 60 +
+          crossed * 60 +
+          (reach - 10) * 0.5 + taken.reduce((sum, other) => sum + overlap(box, other) * other.weight, 0);
+        if (!choice || cost < choice.cost) {
+          const anchor = dx > 0 ? "start" : dx < 0 ? "end" : "middle";
+          choice = { cost, box, anchor, x, baseline: y + 4, endY, reach, line, clash: cost - near * 24 };
+        }
         if (cost === 0) break;
       }
       if (choice.cost === 0) break;
     }
-    point.labelled = point.best || point.row.slicer.name === pinned || choice.cost < 50;
-    if (!point.labelled) continue;
-    taken.push({ ...choice.box, weight: 4 });
-    point.label = choice;
+    choice.quiet = choice.clash > 45 && !point.pinned;
+    placed.set(point, choice);
+    total += choice.quiet ? 200 : choice.cost;
+    if (choice.quiet) continue;
+    taken.push({ ...choice.box, weight: 6 });
+    labels.push(choice.box);
+    if (choice.line.length) trails.push(choice.line);
   }
+  return { placed, total };
 }
 
-const spots = new Map();
+function placeLabels(points, bounds, corners) {
+  const orders = [
+    points,
+    [...points].reverse(),
+    ...["px", "py"].flatMap((axis) => {
+      const sorted = [...points].sort((a, b) => a[axis] - b[axis]);
+      return [sorted, [...sorted].reverse()];
+    }),
+  ];
+  const best = orders.map((order) => tryLabels(order, bounds, corners)).reduce((a, b) => (b.total < a.total ? b : a));
+  for (const [point, label] of best.placed) point.label = label;
+}
 
 function card(point) {
   const { row } = point;
-  const line = (label, value) => el("tr", null, el("td", null, label), el("td", { class: "num" }, value));
+  const line = (label, value) => el("tr", null, el("td", { class: "muted" }, label), el("td", { class: "num" }, value));
   return [
-    el("div", { class: "tip-name" }, spool(row.slicer, 18), point.name),
+    who(row.slicer, 16),
     el(
       "table",
       null,
@@ -578,13 +351,13 @@ function link(name) {
   const page = document.querySelector(".charts");
   if (!page) return;
   page.classList.toggle("linking", Boolean(name));
-  for (const node of page.querySelectorAll("[data-spool]")) node.classList.toggle("hot", node.dataset.spool === name);
+  for (const node of page.querySelectorAll("[data-slicer]")) node.classList.toggle("hot", node.dataset.slicer === name);
 }
 
-function draw(host, chart, ctx, pinned, moving) {
+function draw(host, chart, ctx, chosen) {
   const width = Math.max(300, host.clientWidth);
   const height = host.clientHeight;
-  const bounds = { left: 62, right: width - 2, top: 6, bottom: height - 46 };
+  const bounds = { left: 64, right: width - 1, top: 8, bottom: height - 44 };
   const points = ctx.rows
     .map((row) => ({ row, name: row.slicer.display_name, x: chart.x(row), y: chart.y(row) }))
     .filter((point) => present(point.x) && present(point.y) && point.x > 0);
@@ -605,17 +378,17 @@ function draw(host, chart, ctx, pinned, moving) {
   for (const point of points) {
     point.px = xAxis.at(point.x);
     point.py = yAxis.at(point.y);
+    point.pinned = point.row.slicer.name === chosen;
   }
   const frontier = paretoFrontier(points, chart.higher);
-  for (const point of frontier) point.best = true;
   const corners = [];
   frontier.forEach((point, index) => {
     if (index) corners.push([point.px, frontier[index - 1].py]);
     corners.push([point.px, point.py]);
   });
-  const rank = (point) => (point.row.slicer.name === pinned ? 0 : point.best ? 1 : 2);
+  const rank = (point) => (point.row.slicer.name === chosen ? 0 : frontier.includes(point) ? 1 : 2);
   const ordered = [...points].sort((a, b) => rank(a) - rank(b) || a.px - b.px);
-  placeLabels(ordered, bounds, corners, pinned);
+  placeLabels(ordered, bounds, corners);
 
   const root = svg("svg", {
     width,
@@ -624,192 +397,157 @@ function draw(host, chart, ctx, pinned, moving) {
     role: "group",
     "aria-label": chart.title,
   });
+  for (const tick of xAxis.ticks) {
+    const x = xAxis.at(tick);
+    root.append(
+      svg("line", { class: "grid", x1: x, x2: x, y1: bounds.top, y2: bounds.bottom }),
+      svg("line", { class: "tick", x1: x, x2: x, y1: bounds.bottom, y2: bounds.bottom + 4 }),
+      svg("text", { x: Math.min(x, width - 16), y: bounds.bottom + 18, "text-anchor": "middle" }, tick.toLocaleString("en-US")),
+    );
+  }
+  for (const tick of yAxis.ticks) {
+    const y = yAxis.at(tick);
+    root.append(
+      svg("line", { class: "grid", x1: bounds.left, x2: bounds.right, y1: y, y2: y }),
+      svg("line", { class: "tick", x1: bounds.left - 4, x2: bounds.left, y1: y, y2: y }),
+      svg("text", { x: bounds.left - 8, y: y + 4, "text-anchor": "end" }, tick.toLocaleString("en-US")),
+    );
+  }
+  const middle = (bounds.top + bounds.bottom) / 2;
   root.append(
     svg("rect", {
-      class: "sheet",
+      class: "frame",
       x: bounds.left,
       y: bounds.top,
       width: bounds.right - bounds.left,
       height: bounds.bottom - bounds.top,
     }),
-    svg("path", {
-      class: "fine",
-      d: [
-        ...xAxis.minor.map((tick) => `M${xAxis.at(tick).toFixed(1)} ${bounds.top}V${bounds.bottom}`),
-        ...yAxis.minor.map((tick) => `M${bounds.left} ${yAxis.at(tick).toFixed(1)}H${bounds.right}`),
-      ].join(""),
+    svg("text", { x: (bounds.left + bounds.right) / 2, y: height - 6, "text-anchor": "middle" }, chart.xLabel),
+    svg("text", { x: 11, y: middle, "text-anchor": "middle", transform: `rotate(-90 11 ${middle})` }, chart.yLabel),
+    svg("polyline", {
+      class: "frontier",
+      points: corners.map((corner) => corner.map((value) => value.toFixed(1)).join(",")).join(" "),
     }),
-    svg("path", {
-      class: "grid",
-      d: [
-        ...xAxis.ticks.map((tick) => `M${xAxis.at(tick).toFixed(1)} ${bounds.top}V${bounds.bottom + 5}`),
-        ...yAxis.ticks.map((tick) => `M${bounds.left - 5} ${yAxis.at(tick).toFixed(1)}H${bounds.right}`),
-      ].join(""),
-    }),
-    svg("path", { class: "frame", d: `M${bounds.left} ${bounds.top}V${bounds.bottom}H${bounds.right}` }),
-  );
-  for (const tick of xAxis.ticks) {
-    root.append(
-      svg("text", { x: Math.min(xAxis.at(tick), width - 14), y: bounds.bottom + 19, "text-anchor": "middle" }, tick.toLocaleString("en-US")),
-    );
-  }
-  for (const tick of yAxis.ticks) {
-    root.append(svg("text", { x: bounds.left - 9, y: yAxis.at(tick) + 4, "text-anchor": "end" }, tick.toLocaleString("en-US")));
-  }
-  const middle = (bounds.top + bounds.bottom) / 2;
-  const route = corners.map((corner) => corner.map((value) => value.toFixed(1)).join(",")).join(" ");
-  const cross = svg("path", { class: "cross" });
-  root.append(
-    svg("text", { x: (bounds.left + bounds.right) / 2, y: height - 8, "text-anchor": "middle" }, chart.xLabel),
-    svg("text", { x: 12, y: middle, "text-anchor": "middle", transform: `rotate(-90 12 ${middle})` }, chart.yLabel),
-    svg("polyline", { class: "ribbon", points: route }),
-    svg("polyline", { class: "frontier", points: route }),
-    cross,
   );
   for (const point of [...ordered].reverse()) {
     const { px, py, row, label } = point;
     const { name } = row.slicer;
+    const fill = hue(name);
     const pick = () => ctx.set({ chosen: ctx.state.chosen === name ? "" : name });
-    const enter = () => {
-      cross.setAttribute("d", `M${bounds.left} ${py}H${px}V${bounds.bottom}`);
-      cross.setAttribute("style", paint(name));
-      link(name);
-    };
     const leave = () => {
-      cross.removeAttribute("d");
       link(null);
       hideTooltip();
     };
-    const square = row.slicer.kind === "wasm";
-    const shape = (kind, dy, grow = 0) =>
-      square
-        ? svg("rect", { class: kind, x: px - 6 - grow, y: py - 6 - grow + dy, width: 12 + grow * 2, height: 12 + grow * 2, rx: 1.5 })
-        : svg("circle", { class: kind, cx: px, cy: py + dy, r: 6.8 + grow });
-    const group = svg(
-      "g",
-      {
-        class: `point${point.best ? " best" : ""}${name === pinned ? " chosen" : ""}`,
-        style: `${paint(name)};--i:${ordered.indexOf(point)}`,
-        tabindex: 0,
-        role: "button",
-        "data-spool": name,
-        "data-key": `${chart.id}:${name}`,
-        "aria-pressed": String(name === pinned),
-        "aria-label": `${point.name}, ${chart.xFormat(point.x)} ${chart.xLabel}, ${chart.yFormat(point.y)} ${chart.yLabel}`,
-        onclick: pick,
-        onkeydown: (event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          pick();
+    root.append(
+      svg(
+        "g",
+        {
+          class: `point${name === chosen ? " chosen" : ""}${label.quiet ? " quiet" : ""}`,
+          tabindex: 0,
+          role: "button",
+          "data-slicer": name,
+          "data-key": `${chart.id}:${name}`,
+          "aria-pressed": String(name === chosen),
+          "aria-label": `${point.name}, ${chart.xFormat(point.x)} ${chart.xLabel}, ${chart.yFormat(point.y)} ${chart.yLabel}`,
+          onclick: pick,
+          onkeydown: (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            pick();
+          },
+          onpointerenter: () => link(name),
+          onpointermove: (event) => showTip(event, ...card(point)),
+          onpointerleave: leave,
+          onfocus: (event) => {
+            if (!event.currentTarget.matches(":focus-visible")) return;
+            link(name);
+            showTip(event, ...card(point));
+          },
+          onblur: leave,
         },
-        onpointerenter: enter,
-        onpointermove: (event) => showTip(event, ...card(point)),
-        onpointerleave: leave,
-        onfocus: (event) => {
-          if (!event.currentTarget.matches(":focus-visible")) return;
-          enter();
-          showTip(event, ...card(point));
-        },
-        onblur: leave,
-      },
-      svg("circle", { class: "hit", cx: px, cy: py, r: 14 }),
-      shape("halo", 1.5, 5),
-      label && label.reach > 20 ? svg("line", { class: "leader", x1: px, y1: py, x2: label.x, y2: label.y }) : null,
-      shape("ring", 0, 1.8),
-      shape("ring", 3.4, 1.8),
-      shape("f3", 3.4),
-      shape("f1", 0),
-      shape("shine", -0.4, -3),
-      label ? svg("text", { x: label.left, y: label.baseline }, point.name) : null,
+        svg("circle", { class: "hit", cx: px, cy: py, r: 13 }),
+        label.reach > 10 ? svg("line", { class: "leader-line", x1: px, y1: py, x2: label.x, y2: label.endY }) : null,
+        row.slicer.kind === "wasm"
+          ? svg("rect", { class: "mark", x: px - 5, y: py - 5, width: 10, height: 10, fill })
+          : svg("circle", { class: "mark", cx: px, cy: py, r: 5.5, fill }),
+        svg("text", { x: label.x, y: label.baseline, "text-anchor": label.anchor }, point.name),
+      ),
     );
-    root.append(group);
-    const key = `${chart.id}:${name}`;
-    const from = spots.get(key);
-    if (moving && !still) {
-      if (from && (Math.abs(from.px - px) > 0.5 || Math.abs(from.py - py) > 0.5)) {
-        group.animate(
-          [{ transform: `translate(${from.px - px}px, ${from.py - py}px)` }, { transform: "translate(0px, 0px)" }],
-          { duration: 520, easing: "cubic-bezier(.3,.8,.25,1)" },
-        );
-      }
-    }
-    spots.set(key, { px, py });
   }
   host.replaceChildren(root);
 }
 
-function rack(rows, shown, pinned, ctx) {
-  const facts = shown
-    ? [
-        ["1T", fmt.ms(shown.single), "ms"],
-        shown.slicer.kind === "wasm" ? ["Preview", fmt.ms(shown.preview), "ms"] : ["MT", fmt.ms(shown.multi), "ms"],
-        ["Correctness", fmt.number(shown.score, 1), shown.grade],
-        ["Peak RAM", fmt.number(shown.memory), "MB"],
-        ["Size", fmt.size(shown.size), "MB"],
-        ["Major faults", fmt.number(shown.major), ""],
-      ]
-    : [];
+function inspector(rows, row, pinned, ctx) {
+  if (!row) return el("section", { class: "inspector" });
+  const { slicer } = row;
+  const facts = [
+    ["1T (ms)", fmt.ms(row.single)],
+    slicer.kind === "wasm" ? ["Preview (ms)", fmt.ms(row.preview)] : ["MT (ms)", fmt.ms(row.multi)],
+    ["Correctness", fmt.number(row.score, 1)],
+    ["Peak RAM (MB)", fmt.number(row.memory)],
+    ["Size (MB)", fmt.size(row.size)],
+    ["Major faults", fmt.number(row.major)],
+    ["Minor faults", fmt.number(row.minor)],
+    ["Models completed", `${row.done}/${row.total}`],
+  ];
   return el(
     "section",
-    { class: "slab rack" },
+    { class: "inspector" },
     el(
       "div",
-      { class: "shelf" },
-      rows.map((row) =>
+      { class: "detail-card" },
+      el("div", { class: "heading" }, logo(slicer, 24), el("h2", null, slicer.display_name), el("span", { class: "muted" }, slicer.version || "")),
+      el(
+        "table",
+        { class: "facts" },
+        el(
+          "tbody",
+          null,
+          facts.map(([label, value]) => el("tr", null, el("th", { scope: "row" }, label), el("td", { class: "num" }, value))),
+        ),
+      ),
+      el(
+        "div",
+        { class: "actions" },
+        el("button", { type: "button", onclick: () => ctx.set({ view: "leaderboard", open: slicer.name }, true) }, "Models"),
         el(
           "button",
           {
             type: "button",
-            class: "reelkey",
-            style: paint(row.slicer.name),
-            "data-spool": row.slicer.name,
-            "data-key": `rack:${row.slicer.name}`,
-            "aria-pressed": String(row.slicer.name === pinned),
-            onclick: () => ctx.set({ chosen: pinned === row.slicer.name ? "" : row.slicer.name }),
-            onpointerenter: () => link(row.slicer.name),
-            onpointerleave: () => link(null),
+            onclick: () =>
+              ctx.set({ view: "faults", slicer: slicer.name, category: "all", cls: "all", severity: "all", fault: "" }, true),
           },
-          spool(row.slicer, 52),
-          el("span", null, row.slicer.display_name),
+          "Faults",
         ),
       ),
     ),
-    shown
-      ? el(
-          "div",
-          { class: "spec", style: paint(shown.slicer.name) },
-          el(
-            "div",
-            { class: "spec-head" },
-            el("h2", null, shown.slicer.display_name),
-            el("span", { class: "muted" }, shown.slicer.version || ""),
-            el(
-              "button",
-              {
-                type: "button",
-                class: "key",
-                onclick: () => ctx.set({ view: "leaderboard", open: shown.slicer.name }, true),
-              },
-              "Models",
-            ),
-            el(
-              "button",
-              {
-                type: "button",
-                class: "key",
-                onclick: () =>
-                  ctx.set({ view: "faults", slicer: shown.slicer.name, category: "all", cls: "all", severity: "all", fault: "" }, true),
-              },
-              "Faults",
-            ),
+    el(
+      "div",
+      { class: "roster" },
+      rows.map((item) => {
+        const { name } = item.slicer;
+        return el(
+          "button",
+          {
+            type: "button",
+            "data-slicer": name,
+            "data-key": `roster:${name}`,
+            "aria-pressed": String(name === pinned),
+            onclick: () => ctx.set({ chosen: pinned === name ? "" : name }),
+            onpointerenter: () => link(name),
+            onpointerleave: () => link(null),
+          },
+          svg(
+            "svg",
+            { width: 10, height: 10, "aria-hidden": "true" },
+            item.slicer.kind === "wasm"
+              ? svg("rect", { x: 1, y: 1, width: 8, height: 8, fill: hue(name) })
+              : svg("circle", { cx: 5, cy: 5, r: 4.5, fill: hue(name) }),
           ),
-          el(
-            "dl",
-            { class: "stats" },
-            facts.map(([label, value, unit]) => el("div", null, el("dt", null, label), el("dd", null, value, el("small", null, unit)))),
-          ),
-        )
-      : null,
+          who(item.slicer, 16),
+        );
+      }),
+    ),
   );
 }
 
@@ -828,7 +566,7 @@ export function renderCharts(ctx) {
   const charts = [
     {
       id: "correctness",
-      title: "Speed vs correctness",
+      title: "Speed vs Correctness",
       x: time,
       y: (row) => row.score,
       xLabel: timeLabel,
@@ -839,7 +577,7 @@ export function renderCharts(ctx) {
     },
     {
       id: "memory",
-      title: "Speed vs peak RAM",
+      title: "Speed vs Peak RAM",
       x: time,
       y: (row) => row.memory,
       xLabel: timeLabel,
@@ -849,7 +587,7 @@ export function renderCharts(ctx) {
     },
     {
       id: "size",
-      title: "Size vs speed",
+      title: "Size vs Speed",
       x: (row) => row.size,
       y: time,
       xLabel: "Size (MB)",
@@ -858,12 +596,11 @@ export function renderCharts(ctx) {
       yFormat: fmt.ms,
     },
   ];
-  if (ctx.entering) spots.clear();
   const ranked = [...ctx.rows].sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.single - b.single);
   const pinned = ctx.rows.find((row) => row.slicer.name === ctx.state.chosen)?.slicer.name || "";
-  const shown = ctx.rows.find((row) => row.slicer.name === pinned) || ranked[0];
+  const shown = ctx.rows.find((row) => row.slicer.name === pinned) || ranked.find((row) => row.done === ctx.data.cases.length) || ranked[0];
   const hosts = charts.map(() => el("div", { class: "plot" }));
-  const key = (...marks) => svg("svg", { width: 26, height: 18, "aria-hidden": "true" }, marks);
+  const key = (width, mark) => svg("svg", { width, height: 12, "aria-hidden": "true" }, mark);
   const page = el(
     "div",
     null,
@@ -874,30 +611,17 @@ export function renderCharts(ctx) {
       segments("Axes", [["log", "Log"], ["linear", "Linear"]], ctx.state.scale, (scale) => ctx.set({ scale }), "scale"),
       el(
         "div",
-        { class: "legend", style: "--c:#8b9099" },
-        el("span", null, key(svg("circle", { class: "f3", cx: 13, cy: 10.4, r: 6 }), svg("circle", { class: "f1", cx: 13, cy: 7.4, r: 6 })), "Native"),
-        el(
-          "span",
-          null,
-          key(
-            svg("rect", { class: "f3", x: 7.5, y: 5, width: 11, height: 11, rx: 1.5 }),
-            svg("rect", { class: "f1", x: 7.5, y: 2, width: 11, height: 11, rx: 1.5 }),
-          ),
-          "WASM",
-        ),
-        el(
-          "span",
-          null,
-          key(svg("path", { class: "ribbon", d: "M3 9H23" }), svg("path", { class: "frontier", d: "M3 9H23" })),
-          "Pareto frontier",
-        ),
+        { class: "legend" },
+        el("span", null, key(12, svg("circle", { cx: 6, cy: 6, r: 5, fill: "#737373" })), "Native"),
+        el("span", null, key(12, svg("rect", { x: 1, y: 1, width: 10, height: 10, fill: "#737373" })), "WASM"),
+        el("span", null, key(26, svg("line", { class: "frontier", x1: 0, x2: 26, y1: 6, y2: 6 })), "Pareto frontier"),
       ),
     ),
     el(
       "div",
       { class: `charts${pinned ? " pinned" : ""}` },
-      charts.map((chart, index) => el("section", { class: "slab panel" }, el("h2", null, chart.title), hosts[index])),
-      rack(ctx.rows, shown, pinned, ctx),
+      charts.map((chart, index) => el("section", null, el("h2", null, chart.title), hosts[index])),
+      inspector(ctx.rows, shown, pinned, ctx),
     ),
   );
   const widths = new Map();
@@ -905,8 +629,7 @@ export function renderCharts(ctx) {
     for (const { target } of entries) {
       if (widths.get(target) === target.clientWidth) continue;
       widths.set(target, target.clientWidth);
-      target.classList.add("calm");
-      draw(target, charts[hosts.indexOf(target)], ctx, pinned, false);
+      draw(target, charts[hosts.indexOf(target)], ctx, pinned);
     }
   });
   return {
@@ -914,7 +637,7 @@ export function renderCharts(ctx) {
     mounted: () => {
       hosts.forEach((host, index) => {
         widths.set(host, host.clientWidth);
-        draw(host, charts[index], ctx, pinned, !ctx.entering);
+        draw(host, charts[index], ctx, pinned);
         observer.observe(host);
       });
     },

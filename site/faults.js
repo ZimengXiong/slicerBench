@@ -1,9 +1,9 @@
-import { CATEGORY, dropdown, el, fmt, glyph, linearTicks, paint, segments, severity, spool, svg, textWidth } from "./charts.js?v=3";
+import { dropdown, el, fmt, linearTicks, logo, segments, severity, svg, textWidth } from "./charts.js?v=4";
 
-const OFFENDING = "#e0412f";
-const EXTRUSION = "#a3aab6";
-const TRAVEL = "#c9b98f";
-const INK = "#20242c";
+const OFFENDING = "#b91c1c";
+const EXTRUSION = "#a3a3a3";
+const TRAVEL = "#d4d4d4";
+const INK = "#111111";
 
 const imageUrl = (path) => (path && path.startsWith("evidence/") ? `data/${path}` : path);
 
@@ -61,15 +61,15 @@ function diagram(fault, width, height) {
   });
   for (const tick of linearTicks(centerX - reachX, centerX + reachX, Math.max(3, width / 110))) {
     root.append(
-      svg("line", { x1: atX(tick), x2: atX(tick), y1: frame.top, y2: frame.bottom, stroke: "#ece6da" }),
-      svg("line", { x1: atX(tick), x2: atX(tick), y1: frame.bottom, y2: frame.bottom + 4, stroke: "#b9b0a0" }),
+      svg("line", { x1: atX(tick), x2: atX(tick), y1: frame.top, y2: frame.bottom, stroke: "#f0f0f0" }),
+      svg("line", { x1: atX(tick), x2: atX(tick), y1: frame.bottom, y2: frame.bottom + 4, stroke: "#a3a3a3" }),
       svg("text", { x: Math.min(atX(tick), width - 12), y: frame.bottom + 18, "text-anchor": "middle" }, String(tick)),
     );
   }
   for (const tick of linearTicks(centerY - reachY, centerY + reachY, Math.max(3, height / 70))) {
     root.append(
-      svg("line", { x1: frame.left, x2: frame.right, y1: atY(tick), y2: atY(tick), stroke: "#ece6da" }),
-      svg("line", { x1: frame.left - 4, x2: frame.left, y1: atY(tick), y2: atY(tick), stroke: "#b9b0a0" }),
+      svg("line", { x1: frame.left, x2: frame.right, y1: atY(tick), y2: atY(tick), stroke: "#f0f0f0" }),
+      svg("line", { x1: frame.left - 4, x2: frame.left, y1: atY(tick), y2: atY(tick), stroke: "#a3a3a3" }),
       svg("text", { x: frame.left - 8, y: atY(tick) + 4, "text-anchor": "end" }, String(tick)),
     );
   }
@@ -108,7 +108,7 @@ function diagram(fault, width, height) {
       width: frame.right - frame.left,
       height: frame.bottom - frame.top,
       fill: "none",
-      stroke: "#b9b0a0",
+      stroke: "#a3a3a3",
     }),
     svg("text", { x: middleX, y: height - 8, "text-anchor": "middle" }, "X (mm)"),
     svg("text", { x: 12, y: middleY, "text-anchor": "middle", transform: `rotate(-90 12 ${middleY})` }, "Y (mm)"),
@@ -159,11 +159,7 @@ async function copy(text, button) {
     area.remove();
   }
   button.textContent = copied ? "Copied" : "Failed";
-  button.classList.toggle("done", copied);
-  setTimeout(() => {
-    button.textContent = "Copy";
-    button.classList.remove("done");
-  }, 1500);
+  setTimeout(() => (button.textContent = "Copy"), 1500);
 }
 
 const metricValue = (value) => {
@@ -181,26 +177,16 @@ function metricName(key) {
   return unit ? `${fmt.words(key.slice(0, -unit.length - 1))} (${UNITS[unit]})` : fmt.words(key);
 }
 
-const WORDS = { X: "xy", Y: "xy", I: "xy", J: "xy", Z: "z", E: "e", F: "f", S: "f", T: "g" };
-
 function highlight(text) {
   const cut = text.indexOf(";");
   const code = cut < 0 ? text : text.slice(0, cut);
   const note = cut < 0 ? "" : text.slice(cut);
-  const parts = [];
-  let from = 0;
-  for (const match of code.matchAll(/([A-Za-z])(-?\d*\.?\d+)/g)) {
-    if (match.index > from) parts.push(code.slice(from, match.index));
-    const letter = match[1].toUpperCase();
-    let role = WORDS[letter] || "";
-    if (letter === "G") role = Number(match[2]) === 0 ? "g0" : "g";
-    if (letter === "M") role = "m";
-    parts.push(el("span", { class: `t-${role}` }, match[0]));
-    from = match.index + match[0].length;
-  }
-  parts.push(code.slice(from));
-  if (note) parts.push(el("span", { class: /^;\s*(TYPE|FEATURE|LAYER)/i.test(note) ? "t-type" : "t-note" }, note));
-  return parts;
+  const opcode = code.match(/^\s*G0*[01]\b/i)?.[0] || "";
+  return [
+    opcode ? el("span", { class: "opcode" }, opcode) : null,
+    code.slice(opcode.length),
+    note ? el("span", { class: /^;\s*(TYPE|FEATURE)/i.test(note) ? "type" : "muted" }, note) : null,
+  ];
 }
 
 const wordsTitle = (value) => {
@@ -227,15 +213,16 @@ function proof(fault, ctx) {
   const model = ctx.caseTitle(fault.case);
   const box = fault.bbox_xy;
   const span = (low, high) => `${fmt.number(low, 2)} – ${fmt.number(high, 2)}`;
-  const source = ctx.data.slicers.find((item) => item.name === fault.slicer);
+  const source = ctx.data.slicers.find((item) => item.name === fault.slicer) || { name: fault.slicer };
   const facts = [
+    ["Model", model, ""],
+    ["Severity", severity(fault.severity), ""],
     ["Layer", metricValue(fault.layer_index), ""],
     ["Z", fmt.number(fault.z_mm, 2), "mm"],
     ...measures(fault),
     ["X", box ? span(box[0], box[2]) : "–", box ? "mm" : ""],
     ["Y", box ? span(box[1], box[3]) : "–", box ? "mm" : ""],
     ["Support", fault.support_mode || "–", ""],
-    ["Platform", fault.platform || "–", ""],
   ];
 
   let usesImage = Boolean(fault.image);
@@ -248,7 +235,6 @@ function proof(fault, ctx) {
   });
   const drawFallback = () => {
     usesImage = false;
-    visual.classList.add("drawn");
     visual.replaceChildren(diagram(fault, Math.max(300, visual.clientWidth), visual.clientHeight));
   };
   if (usesImage) {
@@ -260,61 +246,44 @@ function proof(fault, ctx) {
   const lines = fault.gcode_snippet?.lines || [];
   const copyButton = el(
     "button",
-    { type: "button", class: "key copy", onclick: (event) => copy(lines.map((line) => line.text).join("\n"), event.currentTarget) },
+    { type: "button", onclick: (event) => copy(lines.map((line) => line.text).join("\n"), event.currentTarget) },
     "Copy",
   );
+  const range =
+    fault.gcode_line_start === fault.gcode_line_end || !fault.gcode_line_end
+      ? `${fault.gcode_line_start ?? "–"}`
+      : `${fault.gcode_line_start ?? "–"} – ${fault.gcode_line_end}`;
   const node = el(
     "div",
     { class: "proof" },
     el(
-      "section",
-      { class: "slab bench" },
-      el(
-        "div",
-        { class: "bench-head", style: `--c:${CATEGORY[fault.category] || "#4b5563"}` },
-        glyph(fault, 44),
-        el(
-          "div",
-          null,
-          el("h2", null, wordsTitle(fault.fault_class), severity(fault.severity), el("span", { class: "cat" }, fmt.words(fault.category))),
-          el("p", null, sentence(fault.metric_label)),
-        ),
-        source
-          ? el(
-              "div",
-              { class: "bench-who", style: paint(fault.slicer), "data-spool": fault.slicer },
-              spool(source, 34),
-              el("span", null, el("b", null, slicer), el("small", null, model)),
-            )
-          : null,
-      ),
-      el(
-        "dl",
-        { class: "stats" },
-        facts.map(([label, value, unit]) => el("div", null, el("dt", null, label), el("dd", null, value, unit ? el("small", null, unit) : null))),
-      ),
-      visual,
+      "div",
+      { class: "heading" },
+      logo(source, 24),
+      el("h2", null, wordsTitle(fault.fault_class)),
+      el("span", { class: "muted" }, slicer),
     ),
     el(
+      "dl",
+      { class: "strip" },
+      facts.map(([label, value, unit]) => el("div", null, el("dt", null, label), el("dd", null, value, unit ? ` ${unit}` : null))),
+    ),
+    fault.metric_label ? el("p", null, sentence(fault.metric_label)) : null,
+    visual,
+    el(
       "section",
-      { class: "slab listing" },
+      null,
       el(
         "div",
         { class: "bar" },
         el("h2", null, "G-code"),
-        el(
-          "span",
-          { class: "muted num" },
-          fault.gcode_line_start === fault.gcode_line_end || !fault.gcode_line_end
-            ? `${fault.gcode_line_start ?? "–"}`
-            : `${fault.gcode_line_start ?? "–"} – ${fault.gcode_line_end}`,
-        ),
+        el("span", { class: "muted num" }, range),
         lines.length ? copyButton : null,
       ),
       lines.length
         ? el(
             "div",
-            { class: "scroll" },
+            { class: "listing" },
             el(
               "table",
               { class: "code" },
@@ -400,11 +369,7 @@ export function renderFaults(ctx) {
         "Category",
         [
           ["all", "All"],
-          ...categories.map((category) => [
-            category,
-            wordsTitle(category),
-            { class: "cat-key", style: `--c:${CATEGORY[category] || "#4b5563"}` },
-          ]),
+          ...categories.map((category) => [category, wordsTitle(category)]),
         ],
         state.category,
         (category) => ctx.set({ category, cls: "all", fault: "" }),
@@ -425,39 +390,29 @@ export function renderFaults(ctx) {
       { class: "explorer" },
       el(
         "div",
-        { class: "slab list-slab" },
+        null,
         el("div", { class: "count" }, `${shown.length} ${shown.length === 1 ? "fault" : "faults"}`),
         el(
           "div",
           { class: "fault-list", "data-scroll": "faults", onkeydown: step },
-          shown.map((fault) =>
-            el(
+          shown.map((fault) => {
+            const source = data.slicers.find((item) => item.name === fault.slicer) || { name: fault.slicer };
+            return el(
               "button",
               {
                 type: "button",
-                class: "fault",
-                style: `--c:${CATEGORY[fault.category] || "#4b5563"}`,
-                "data-spool": fault.slicer,
                 "data-key": `fault:${fault.id}`,
                 "aria-current": fault === current ? "true" : null,
                 onclick: () => ctx.set({ fault: fault.id }),
               },
-              glyph(fault, 34),
-              el(
-                "span",
-                { class: "fault-text" },
-                el("b", null, wordsTitle(fault.fault_class)),
-                el(
-                  "span",
-                  { class: "fault-slicer" },
-                  spool(data.slicers.find((item) => item.name === fault.slicer) || { name: fault.slicer }, 16),
-                  ctx.slicerTitle(fault.slicer),
-                ),
-                el("span", { class: "muted" }, ctx.caseTitle(fault.case)),
-              ),
-              el("span", { class: "fault-side" }, severity(fault.severity), el("span", { class: "num muted" }, `Z ${fmt.number(fault.z_mm, 2)}`)),
-            ),
-          ),
+              logo(source, 18),
+              el("b", null, wordsTitle(fault.fault_class)),
+              severity(fault.severity),
+              el("span", null, ctx.slicerTitle(fault.slicer)),
+              el("span", { class: "muted num" }, `Z ${fmt.number(fault.z_mm, 2)} mm`),
+              el("span", { class: "muted" }, ctx.caseTitle(fault.case)),
+            );
+          }),
         ),
       ),
       detail ? detail.node : el("div", { class: "empty" }, "No faults"),
