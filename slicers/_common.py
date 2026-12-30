@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import urllib.request
 import zipfile
@@ -257,7 +258,9 @@ class Slicer:
             args, pattern = self.version_probe
             prefix, env = self.launch(binary)
             try:
-                result = run([*prefix, *args], env=os.environ | env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+                with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+                    result = run([*prefix, *args], cwd=folder, env=os.environ | env, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, timeout=30)
                 if match := re.search(pattern, result.stdout.decode(errors='replace')):
                     return match[1]
             except (OSError, subprocess.TimeoutExpired) as error:
