@@ -125,7 +125,13 @@ export function filament(name) {
 
 export const paint = (name) => `--c:${filament(name)}`;
 
-export function spool(slicer, size = 22) {
+const LOGO_SLICERS = new Set([
+  "orcaslicer", "orca_wasm", "prusaslicer", "bambustudio", "bambu_wasm",
+  "curaengine", "curawasm", "superslicer", "pancakeslicer", "pancakeasm",
+  "pancakewasm", "mica", "gladius", "macslice", "kirimoto", "makoslicer",
+]);
+
+function fallbackSpool(slicer, size) {
   const props = { class: "icon", width: size, height: size, viewBox: "0 0 24 26", style: paint(slicer.name), "aria-hidden": "true" };
   if (slicer.kind === "wasm") {
     const side = (top, tall, left) => {
@@ -165,6 +171,21 @@ export function spool(slicer, size = 22) {
       ),
     ),
   );
+}
+
+export function spool(slicer, size = 22) {
+  if (!slicer?.name || !LOGO_SLICERS.has(slicer.name)) return fallbackSpool(slicer || { name: "unknown" }, size);
+  const isWasm = slicer.kind === "wasm";
+  const wrap = el("span", {
+    class: `slicer-mark${isWasm ? " wasm" : ""}${size >= 40 ? " large" : ""}`,
+    style: `${paint(slicer.name)};width:${size}px;height:${size}px`,
+    "aria-hidden": "true",
+  });
+  const img = el("img", { class: "slicer-logo", src: `logos/${slicer.name}.png`, alt: "", decoding: "async" });
+  img.addEventListener("error", () => wrap.replaceWith(fallbackSpool(slicer, size)), { once: true });
+  wrap.append(img);
+  if (isWasm && size >= 26) wrap.append(el("span", { class: "wasm-pip" }, "W"));
+  return wrap;
 }
 
 export function bead(percent, color) {

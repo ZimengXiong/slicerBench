@@ -447,7 +447,12 @@ export function renderFaults(ctx) {
                 "span",
                 { class: "fault-text" },
                 el("b", null, wordsTitle(fault.fault_class)),
-                el("span", null, ctx.slicerTitle(fault.slicer)),
+                el(
+                  "span",
+                  { class: "fault-slicer" },
+                  spool(ctx.slicers.get(fault.slicer) || { name: fault.slicer }, 16),
+                  ctx.slicerTitle(fault.slicer),
+                ),
                 el("span", { class: "muted" }, ctx.caseTitle(fault.case)),
               ),
               el("span", { class: "fault-side" }, severity(fault.severity), el("span", { class: "num muted" }, `Z ${fmt.number(fault.z_mm, 2)}`)),
