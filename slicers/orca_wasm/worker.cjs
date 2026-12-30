@@ -1,0 +1,7 @@
+const os = require('node:os')
+const {getEnvironmentData} = require('node:worker_threads')
+const {script, threads} = getEnvironmentData('orca_wasm')
+const cpus = os.cpus().slice(0, 1)
+os.cpus = () => Array(threads).fill(cpus[0])
+Object.defineProperty(navigator, 'hardwareConcurrency', {value: threads, configurable: true})
+module.exports = require(script)

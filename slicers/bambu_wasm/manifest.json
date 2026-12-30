@@ -1,0 +1,18 @@
+{
+  "name": "bambu_wasm",
+  "display_name": "Bambu Studio WASM",
+  "kind": "wasm",
+  "language": "wasm",
+  "version": "0.2.0",
+  "repo": "https://github.com/perierhq/slicer-engine-wasm",
+  "platforms": ["wasm"],
+  "runtime": ["node", "browser"],
+  "capabilities": {
+    "threads": true,
+    "supports": true,
+    "profiles": ["standard", "supports", "fine", "functional", "everyday"],
+    "formats": ["stl"]
+  },
+  "entry": "adapter.mjs",
+  "installer": "install.py"
+}
