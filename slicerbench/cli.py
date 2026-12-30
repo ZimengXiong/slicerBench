@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import planner, registry, report, runner, schema, suites
+from . import planner, registry, report, runner, schema, site_export, suites
 
 RUNNERS = {"linux-x64": "ubuntu-24.04", "macos-arm64": "macos-15", "windows-x64": "windows-2025", "wasm": "ubuntu-24.04"}
 
@@ -117,6 +117,10 @@ def run_command(args):
             rows.append(row)
             say(f"{case.name:<26} {adapter.name:<16} {runner.short(row)}")
     report.build([bench.out / "results.jsonl"], bench.out)
+    if args.site_dir:
+        bundle_path, n_runs, n_faults = site_export.export_site(
+            [bench.out / "results.jsonl"], args.site_dir, work_dir=work, suite_name=args.suite)
+        say(f"site: {bundle_path} ({n_runs} runs, {n_faults} faults)")
     say(f"results: {bench.out}")
     good = sum(row["status"] == schema.OK for row in rows)
     broken = [row for row in rows if row["status"] not in (schema.OK, schema.UNSUPPORTED)]
@@ -144,6 +148,11 @@ def report_command(args):
     say(f"{len(rows)} results")
     for path in written:
         say(str(path))
+    if args.site_dir:
+        work = Path(args.work_dir).resolve() if args.work_dir else None
+        bundle_path, n_runs, n_faults = site_export.export_site(
+            args.inputs, args.site_dir, work_dir=work, max_faults=args.max_faults)
+        say(f"site: {bundle_path} ({n_runs} runs, {n_faults} faults)")
     return 0
 
 
@@ -202,6 +211,7 @@ def parser():
     sub.add_argument("--install-missing", action="store_true")
     sub.add_argument("--browser", action="store_true")
     sub.add_argument("--strict", action="store_true")
+    sub.add_argument("--site-dir")
 
     sub = add("oracle", oracle_command)
     sub.add_argument("--stl", required=True)
@@ -213,6 +223,9 @@ def parser():
     sub.add_argument("--inputs", nargs="+", required=True)
     sub.add_argument("--out-dir", required=True)
     sub.add_argument("--charts", action="store_true")
+    sub.add_argument("--site-dir")
+    sub.add_argument("--work-dir")
+    sub.add_argument("--max-faults", type=positive, default=12)
 
     sub = add("matrix", matrix_command)
     sub.add_argument("--platform", choices=[*schema.PLATFORMS, "all"], default="all")

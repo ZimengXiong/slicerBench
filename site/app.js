@@ -11,12 +11,12 @@ const VIEWS = [
 const PLATFORMS = ["linux-x64", "macos-arm64", "windows-x64", "wasm"];
 const HOST = { wasm: "linux-x64" };
 const GRADES = [
-  [95, "A"],
-  [85, "B"],
-  [75, "C"],
+  [90, "A"],
+  [80, "B"],
+  [70, "C"],
   [60, "D"],
 ];
-const LANGUAGES = { cpp: "C++", rust: "Rust", swift: "Swift", js: "JS", asm: "ASM", go: "Go", zig: "Zig", c: "C" };
+const LANGUAGES = { cpp: "C++", rust: "Rust", swift: "Swift", js: "JS", asm: "ASM", go: "Go", zig: "Zig", c: "C", blood: "Blood", wasm: "WASM" };
 const DEFAULTS = {
   view: "leaderboard",
   platform: "all",

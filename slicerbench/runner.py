@@ -501,7 +501,8 @@ class Runner:
             "kind": adapter.kind, "language": adapter.language, "version": adapter.version,
             "platform": "wasm" if adapter.kind == "wasm" else registry.current_platform(), "host": registry.current_platform(),
             **self.machine, "suite": self.suite, "case": case.name, "title": case.title, "model": case.model,
-            "profile": case.profile, "modes": list(self.modes), "repeats": self.repeats, "status": schema.OK, "error": None,
+            "profile": case.profile, "support_mode": schema.PROFILES.get(case.profile, {}).get("support_mode", "off"),
+            "modes": list(self.modes), "repeats": self.repeats, "status": schema.OK, "error": None,
             "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "binary_size_bytes": None,
         }
         folder = self.work / "runs" / adapter.name / case.name

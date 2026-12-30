@@ -2,6 +2,8 @@ import { dropdown, el, fmt, linearTicks, svg, textWidth } from "./charts.js";
 
 const OFFENDING = "#b91c1c";
 
+const imageUrl = (path) => (path && path.startsWith("evidence/") ? `data/${path}` : path);
+
 const isHot = (fault, line) =>
   (line >= fault.gcode_line_start && line <= fault.gcode_line_end) ||
   (fault.gcode_snippet?.highlight_lines || []).includes(line);
@@ -132,7 +134,7 @@ function openViewer(fault, title, usesImage) {
   body.replaceChildren();
   viewer.showModal();
   if (usesImage) {
-    const image = el("img", { src: fault.image, alt: fault.metric_label || title });
+    const image = el("img", { src: imageUrl(fault.image), alt: fault.metric_label || title });
     image.addEventListener("click", () => image.classList.toggle("full"));
     body.append(image);
   } else {
@@ -209,7 +211,7 @@ function proof(fault, ctx) {
     visual.replaceChildren(diagram(fault, Math.max(300, visual.clientWidth), visual.clientHeight));
   };
   if (usesImage) {
-    const image = el("img", { src: fault.image, alt: fault.metric_label || title });
+    const image = el("img", { src: imageUrl(fault.image), alt: fault.metric_label || title });
     image.addEventListener("error", drawFallback);
     visual.append(image);
   }

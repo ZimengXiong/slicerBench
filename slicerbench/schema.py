@@ -34,6 +34,7 @@ STANDARD = {
     "infill_density": 15,
     "infill_pattern": "grid",
     "supports": False,
+    "support_mode": "off",
     "support_on_build_plate_only": False,
     "brim_width": 0,
     "skirt_loops": 0,
@@ -47,7 +48,8 @@ STANDARD = {
 
 OVERRIDES = {
     "standard": {},
-    "supports": {"supports": True, "support_on_build_plate_only": False},
+    "supports": {"supports": True, "support_mode": "normal", "support_on_build_plate_only": False},
+    "tree": {"supports": True, "support_mode": "tree", "support_type": "tree", "support_on_build_plate_only": False},
     "fine": {"layer_height": 0.12, "first_layer_height": 0.20},
     "functional": {"walls": 4, "infill_density": 40, "infill_pattern": "gyroid"},
     "everyday": {"infill_pattern": "gyroid", "wall_generator": "arachne"},
