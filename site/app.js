@@ -13,9 +13,9 @@ import {
   segments,
   showTip,
   stopCharts,
-} from "./charts.js?v=6";
-import { renderCompare } from "./compare.js?v=6";
-import { renderFaults, stopFaults } from "./faults.js?v=6";
+} from "./charts.js?v=7";
+import { renderCompare } from "./compare.js?v=7";
+import { renderFaults, stopFaults } from "./faults.js?v=7";
 
 const VIEWS = [
   ["overview", "Overview"],

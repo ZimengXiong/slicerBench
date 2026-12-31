@@ -109,6 +109,7 @@ const HUES = {
   curaengine: "#1d4ed8",
   curawasm: "#7393e0",
   orcaslicer: "#262626",
+  orcaslicer_nightly: "#4c1d95",
   orca_wasm: "#8a8a8a",
   pancakeasm: "#7c2d12",
   pancakeslicer: "#a8622d",

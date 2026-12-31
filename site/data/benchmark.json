@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T08:11:23+00:00",
+  "generated_at": "2026-12-31T18:25:46+00:00",
   "suite": "ci",
   "hardware": {
     "linux-x64": "AMD Ryzen 9 9900X 12-Core Processor",
@@ -68,15 +68,27 @@
     },
     {
       "name": "orcaslicer",
-      "display_name": "OrcaSlicer",
+      "display_name": "OrcaSlicer 2.5.5",
       "kind": "native",
       "language": "cpp",
-      "version": "2.5.4",
+      "version": "2.5.5",
       "repo": "https://github.com/OrcaSlicer/OrcaSlicer",
       "platforms": [
         "linux-x64"
       ],
-      "binary_size_bytes": 178264832
+      "binary_size_bytes": 178362808
+    },
+    {
+      "name": "orcaslicer_nightly",
+      "display_name": "OrcaSlicer 2.6-dev",
+      "kind": "native",
+      "language": "cpp",
+      "version": "2.6.0-dev",
+      "repo": "https://github.com/OrcaSlicer/OrcaSlicer",
+      "platforms": [
+        "linux-x64"
+      ],
+      "binary_size_bytes": 185540024
     },
     {
       "name": "pancakeasm",
@@ -547,15 +559,15 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 2179.0268,
-      "wall_mt_ms": 987.459,
-      "cold_wall_ms": 2822.1686,
+      "wall_1t_ms": 2906.5295,
+      "wall_mt_ms": 1569.8603,
+      "cold_wall_ms": 2761.8048,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 215.76,
+      "peak_rss_mb": 235.64,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 11.875,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 1988.6,
@@ -596,6 +608,65 @@
       },
       "fault_ids": [
         "orcaslicer__benchy__off__double_extrusion__0"
+      ]
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "benchy",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 1295.5591,
+      "wall_mt_ms": 580.3351,
+      "cold_wall_ms": 1323.859,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 188.5,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 11.872,
+      "filament_delta_pct": -0.03,
+      "planner_print_time_s": 2010.5,
+      "print_time_delta_pct": 1.1,
+      "gcode_lines": 131513,
+      "determinism_1t_mt": true,
+      "oracle_score": 98.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 1,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 1
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": [
+        "orcaslicer_nightly__benchy__off__double_extrusion__0"
       ]
     },
     {
@@ -1420,20 +1491,77 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 141.9687,
-      "wall_mt_ms": 113.9223,
-      "cold_wall_ms": 172.0867,
+      "wall_1t_ms": 92.8105,
+      "wall_mt_ms": 67.9199,
+      "cold_wall_ms": 92.0224,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 99.04,
+      "peak_rss_mb": 117.63,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 3.206,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 409.1,
       "print_time_delta_pct": 0.0,
       "gcode_lines": 8988,
+      "determinism_1t_mt": true,
+      "oracle_score": 100.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 0,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": []
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "bridge_span",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 97.2238,
+      "wall_mt_ms": 71.3074,
+      "cold_wall_ms": 91.8621,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 114.86,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 3.208,
+      "filament_delta_pct": 0.07,
+      "planner_print_time_s": 410.1,
+      "print_time_delta_pct": 0.23,
+      "gcode_lines": 8970,
       "determinism_1t_mt": true,
       "oracle_score": 100.0,
       "oracle_grade": "A",
@@ -2279,20 +2407,77 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 217.3329,
-      "wall_mt_ms": 203.164,
-      "cold_wall_ms": 266.784,
+      "wall_1t_ms": 93.6733,
+      "wall_mt_ms": 67.1129,
+      "cold_wall_ms": 85.4895,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 99.13,
+      "peak_rss_mb": 116.01,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 3.738,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 368.9,
       "print_time_delta_pct": 0.0,
       "gcode_lines": 6931,
+      "determinism_1t_mt": true,
+      "oracle_score": 100.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 0,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": []
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "cube_20",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 93.7845,
+      "wall_mt_ms": 87.3814,
+      "cold_wall_ms": 112.89,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 113.86,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 3.738,
+      "filament_delta_pct": 0.0,
+      "planner_print_time_s": 376.0,
+      "print_time_delta_pct": 1.93,
+      "gcode_lines": 6904,
       "determinism_1t_mt": true,
       "oracle_score": 100.0,
       "oracle_grade": "A",
@@ -3027,15 +3212,15 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 7667.5359,
-      "wall_mt_ms": 1680.2497,
-      "cold_wall_ms": 10588.0143,
+      "wall_1t_ms": 6977.185,
+      "wall_mt_ms": 1440.2925,
+      "cold_wall_ms": 6525.7923,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 459.2,
+      "peak_rss_mb": 471.06,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 100.514,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 14082.2,
@@ -3077,6 +3262,66 @@
       "fault_ids": [
         "orcaslicer__gridfinity_5x3__off__hollow_slit_wall__0",
         "orcaslicer__gridfinity_5x3__off__double_extrusion__0"
+      ]
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "gridfinity_5x3",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 3492.1055,
+      "wall_mt_ms": 963.5098,
+      "cold_wall_ms": 3533.2718,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 389.27,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 100.502,
+      "filament_delta_pct": -0.01,
+      "planner_print_time_s": 14105.3,
+      "print_time_delta_pct": 0.16,
+      "gcode_lines": 593977,
+      "determinism_1t_mt": true,
+      "oracle_score": 96.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 2,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 1
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 1
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": [
+        "orcaslicer_nightly__gridfinity_5x3__off__hollow_slit_wall__0",
+        "orcaslicer_nightly__gridfinity_5x3__off__double_extrusion__0"
       ]
     },
     {
@@ -3438,20 +3683,77 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 4691.7595,
-      "wall_mt_ms": 2673.0759,
-      "cold_wall_ms": 3872.106,
+      "wall_1t_ms": 361.827,
+      "wall_mt_ms": 156.9141,
+      "cold_wall_ms": 348.1733,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 133.0,
+      "peak_rss_mb": 148.97,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 7.811,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 1259.5,
       "print_time_delta_pct": 0.0,
       "gcode_lines": 63208,
+      "determinism_1t_mt": true,
+      "oracle_score": 100.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 0,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": []
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "hollow_ring_holes",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 318.8808,
+      "wall_mt_ms": 143.1002,
+      "cold_wall_ms": 298.4207,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 147.28,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 7.807,
+      "filament_delta_pct": -0.04,
+      "planner_print_time_s": 1258.0,
+      "print_time_delta_pct": -0.12,
+      "gcode_lines": 62775,
       "determinism_1t_mt": true,
       "oracle_score": 100.0,
       "oracle_grade": "A",
@@ -3965,15 +4267,15 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 3573.3284,
-      "wall_mt_ms": 980.6322,
-      "cold_wall_ms": 3728.109,
+      "wall_1t_ms": 5922.3666,
+      "wall_mt_ms": 1513.814,
+      "cold_wall_ms": 6048.3211,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 445.95,
+      "peak_rss_mb": 482.16,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 81.959,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 9937.5,
@@ -4015,6 +4317,66 @@
       "fault_ids": [
         "orcaslicer__mini_z_bottom__off__double_extrusion__0",
         "orcaslicer__mini_z_bottom__off__overfill__0"
+      ]
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "mini_z_bottom",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 2726.5558,
+      "wall_mt_ms": 846.728,
+      "cold_wall_ms": 2842.9694,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 315.02,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 81.961,
+      "filament_delta_pct": 0.0,
+      "planner_print_time_s": 9948.4,
+      "print_time_delta_pct": 0.11,
+      "gcode_lines": 373551,
+      "determinism_1t_mt": true,
+      "oracle_score": 96.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 2,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 2
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": [
+        "orcaslicer_nightly__mini_z_bottom__off__double_extrusion__0",
+        "orcaslicer_nightly__mini_z_bottom__off__overfill__0"
       ]
     },
     {
@@ -4725,20 +5087,77 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 82702.2664,
-      "wall_mt_ms": 19142.4009,
-      "cold_wall_ms": 66574.2281,
+      "wall_1t_ms": 67855.6892,
+      "wall_mt_ms": 13340.5772,
+      "cold_wall_ms": 63831.6767,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 1376.07,
+      "peak_rss_mb": 1388.64,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 555.818,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 47642.3,
       "print_time_delta_pct": 0.0,
       "gcode_lines": 1570547,
+      "determinism_1t_mt": true,
+      "oracle_score": 100.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 0,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": []
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "moon_tycho",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 35636.5052,
+      "wall_mt_ms": 8932.1158,
+      "cold_wall_ms": 35577.062,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 1078.68,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 555.665,
+      "filament_delta_pct": -0.03,
+      "planner_print_time_s": 47610.0,
+      "print_time_delta_pct": -0.07,
+      "gcode_lines": 1563615,
       "determinism_1t_mt": true,
       "oracle_score": 100.0,
       "oracle_grade": "A",
@@ -5187,20 +5606,77 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 22963.8494,
-      "wall_mt_ms": 6994.5403,
-      "cold_wall_ms": 21492.502,
+      "wall_1t_ms": 15485.3258,
+      "wall_mt_ms": 3035.7431,
+      "cold_wall_ms": 16266.7628,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 796.87,
+      "peak_rss_mb": 777.88,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 101.563,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 17000.6,
       "print_time_delta_pct": 0.0,
       "gcode_lines": 1169724,
+      "determinism_1t_mt": true,
+      "oracle_score": 100.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 0,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": []
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "nema23_gearbox",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 10613.0035,
+      "wall_mt_ms": 2358.7614,
+      "cold_wall_ms": 10878.1915,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 631.23,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 101.562,
+      "filament_delta_pct": -0.0,
+      "planner_print_time_s": 17002.1,
+      "print_time_delta_pct": 0.01,
+      "gcode_lines": 1169599,
       "determinism_1t_mt": true,
       "oracle_score": 100.0,
       "oracle_grade": "A",
@@ -5704,20 +6180,77 @@
       "profile": "supports",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 183.7351,
-      "wall_mt_ms": 135.1088,
-      "cold_wall_ms": 208.9453,
+      "wall_1t_ms": 140.0575,
+      "wall_mt_ms": 87.2361,
+      "cold_wall_ms": 133.3491,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 106.46,
+      "peak_rss_mb": 121.59,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 7.623,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 956.1,
       "print_time_delta_pct": 0.0,
       "gcode_lines": 20250,
+      "determinism_1t_mt": true,
+      "oracle_score": 100.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 0,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": []
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "overhang_tower",
+      "support_mode": "normal",
+      "profile": "supports",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 135.7242,
+      "wall_mt_ms": 92.3283,
+      "cold_wall_ms": 132.2209,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 119.76,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 7.625,
+      "filament_delta_pct": 0.02,
+      "planner_print_time_s": 956.9,
+      "print_time_delta_pct": 0.09,
+      "gcode_lines": 20099,
       "determinism_1t_mt": true,
       "oracle_score": 100.0,
       "oracle_grade": "A",
@@ -6280,15 +6813,15 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 641.5539,
-      "wall_mt_ms": 268.1667,
-      "cold_wall_ms": 689.2023,
+      "wall_1t_ms": 803.2043,
+      "wall_mt_ms": 477.0967,
+      "cold_wall_ms": 1006.1186,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 140.93,
+      "peak_rss_mb": 156.14,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 21.808,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 2571.5,
@@ -6330,6 +6863,63 @@
       "fault_ids": [
         "orcaslicer__pi4_case__off__overfill__0"
       ]
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "pi4_case",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 431.1045,
+      "wall_mt_ms": 180.9423,
+      "cold_wall_ms": 426.9342,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 152.59,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 21.799,
+      "filament_delta_pct": -0.04,
+      "planner_print_time_s": 2573.1,
+      "print_time_delta_pct": 0.06,
+      "gcode_lines": 70546,
+      "determinism_1t_mt": true,
+      "oracle_score": 100.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 0,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": []
     },
     {
       "slicer": "pancakeasm",
@@ -7019,15 +7609,15 @@
       "profile": "supports",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 24981.5867,
-      "wall_mt_ms": 5401.6908,
-      "cold_wall_ms": 22669.4686,
+      "wall_1t_ms": 18030.7334,
+      "wall_mt_ms": 4238.7137,
+      "cold_wall_ms": 17907.3129,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 1153.68,
+      "peak_rss_mb": 1172.89,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 337.947,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 50838.6,
@@ -7072,6 +7662,68 @@
         "orcaslicer__so101_arm_supports__normal__double_extrusion__0",
         "orcaslicer__so101_arm_supports__normal__overfill__0",
         "orcaslicer__so101_arm_supports__normal__mid_air_support__0"
+      ]
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "so101_arm_supports",
+      "support_mode": "normal",
+      "profile": "supports",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 13035.7355,
+      "wall_mt_ms": 3042.7504,
+      "cold_wall_ms": 12948.6787,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 801.59,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 337.963,
+      "filament_delta_pct": 0.0,
+      "planner_print_time_s": 50978.9,
+      "print_time_delta_pct": 0.28,
+      "gcode_lines": 1992879,
+      "determinism_1t_mt": true,
+      "oracle_score": 79.0,
+      "oracle_grade": "C",
+      "oracle_passed": false,
+      "major_faults": 1,
+      "minor_faults": 3,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 1
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 1
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": false,
+          "major": 1,
+          "minor": 1
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": [
+        "orcaslicer_nightly__so101_arm_supports__normal__welded_support__0",
+        "orcaslicer_nightly__so101_arm_supports__normal__hollow_slit_wall__0",
+        "orcaslicer_nightly__so101_arm_supports__normal__double_extrusion__0",
+        "orcaslicer_nightly__so101_arm_supports__normal__mid_air_support__0"
       ]
     },
     {
@@ -7557,20 +8209,77 @@
       "profile": "standard",
       "status": "ok",
       "error": null,
-      "wall_1t_ms": 152.3941,
-      "wall_mt_ms": 130.8339,
-      "cold_wall_ms": 187.2913,
+      "wall_1t_ms": 92.2373,
+      "wall_mt_ms": 69.0406,
+      "cold_wall_ms": 94.3056,
       "wasm_init_ms": null,
       "wasm_slice_ms": null,
       "time_to_preview_ms": null,
-      "peak_rss_mb": 99.61,
+      "peak_rss_mb": 116.64,
       "wasm_peak_mb": null,
-      "binary_size_mb": 170.01,
+      "binary_size_mb": 170.1,
       "filament_g": 3.748,
       "filament_delta_pct": 0.0,
       "planner_print_time_s": 418.6,
       "print_time_delta_pct": 0.0,
       "gcode_lines": 7465,
+      "determinism_1t_mt": true,
+      "oracle_score": 100.0,
+      "oracle_grade": "A",
+      "oracle_passed": true,
+      "major_faults": 0,
+      "minor_faults": 0,
+      "category_scores": {
+        "geometry": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "volume": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "air_grounding": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "supports": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        },
+        "firmware_motion": {
+          "passed": true,
+          "major": 0,
+          "minor": 0
+        }
+      },
+      "fault_ids": []
+    },
+    {
+      "slicer": "orcaslicer_nightly",
+      "platform": "linux-x64",
+      "case": "thin_wall_comb",
+      "support_mode": "off",
+      "profile": "standard",
+      "status": "ok",
+      "error": null,
+      "wall_1t_ms": 89.018,
+      "wall_mt_ms": 72.5564,
+      "cold_wall_ms": 103.9636,
+      "wasm_init_ms": null,
+      "wasm_slice_ms": null,
+      "time_to_preview_ms": null,
+      "peak_rss_mb": 116.39,
+      "wasm_peak_mb": null,
+      "binary_size_mb": 176.94,
+      "filament_g": 3.748,
+      "filament_delta_pct": 0.0,
+      "planner_print_time_s": 423.1,
+      "print_time_delta_pct": 1.06,
+      "gcode_lines": 7586,
       "determinism_1t_mt": true,
       "oracle_score": 100.0,
       "oracle_grade": "A",
@@ -8542,6 +9251,113 @@
       },
       "image": "data/evidence/orcaslicer__benchy__off__double_extrusion__0.webp",
       "reference_slicer": null,
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__benchy__off__double_extrusion__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "benchy",
+      "support_mode": "off",
+      "category": "volume",
+      "fault_class": "double_extrusion",
+      "severity": "minor",
+      "layer_index": 55,
+      "z_mm": 11.0,
+      "bbox_xy": [
+        193.87,
+        168.62,
+        197.87,
+        172.62
+      ],
+      "gcode_line_start": 53227,
+      "gcode_line_end": 53229,
+      "metric_label": "more plastic was printed than the layer has room for, 3.125 mm2 at worst over 3 layers",
+      "metrics": {
+        "value": 1.4875,
+        "limit": 0,
+        "count": 1,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 53220,
+        "end_line": 53236,
+        "highlight_lines": [
+          53227,
+          53229
+        ],
+        "lines": [
+          {
+            "n": 53220,
+            "text": "G1 X191.274 Y182.999 E.04059"
+          },
+          {
+            "n": 53221,
+            "text": "G1 X190.927 Y183.251 E.01452"
+          },
+          {
+            "n": 53222,
+            "text": "G1 X181.796 Y174.12 E.4371"
+          },
+          {
+            "n": 53223,
+            "text": "G1 X181.796 Y175.88 E.05959"
+          },
+          {
+            "n": 53224,
+            "text": "G1 X190.929 Y166.747 E.43721"
+          },
+          {
+            "n": 53225,
+            "text": "G1 X192.196 Y167.731 E.05431"
+          },
+          {
+            "n": 53226,
+            "text": "G1 X193.285 Y168.686 E.04903"
+          },
+          {
+            "n": 53227,
+            "text": "G1 X194.317 Y169.7 E.04897"
+          },
+          {
+            "n": 53228,
+            "text": "G1 X194.952 Y170.4 E.03198"
+          },
+          {
+            "n": 53229,
+            "text": "G1 X183.244 Y182.108 E.56044"
+          },
+          {
+            "n": 53230,
+            "text": "G1 X183.318 Y182.186 E.00363"
+          },
+          {
+            "n": 53231,
+            "text": "G1 X183.318 Y183.318 E.03831"
+          },
+          {
+            "n": 53232,
+            "text": "G1 X186.057 Y186.057 E.13111"
+          },
+          {
+            "n": 53233,
+            "text": "G1 X186.881 Y185.682 E.03063"
+          },
+          {
+            "n": 53234,
+            "text": "G1 X187.822 Y185.205 E.03572"
+          },
+          {
+            "n": 53235,
+            "text": "G1 X198.145 Y174.883 E.49414"
+          },
+          {
+            "n": 53236,
+            "text": "G1 X198.158 Y175.064 E.00612"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__benchy__off__double_extrusion__0.webp",
+      "reference_slicer": "orcaslicer",
       "platform": "linux-x64"
     },
     {
@@ -10405,6 +11221,204 @@
       },
       "image": "data/evidence/orcaslicer__gridfinity_5x3__off__double_extrusion__0.webp",
       "reference_slicer": null,
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__gridfinity_5x3__off__hollow_slit_wall__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "gridfinity_5x3",
+      "support_mode": "off",
+      "category": "geometry",
+      "fault_class": "hollow_slit_wall",
+      "severity": "minor",
+      "layer_index": 54,
+      "z_mm": 10.8,
+      "bbox_xy": [
+        277.88,
+        130.12,
+        281.88,
+        134.12
+      ],
+      "gcode_line_start": 591386,
+      "gcode_line_end": 591386,
+      "metric_label": "a thin wall of the STL was not printed, 9.453 mm2 at worst over 1 layers",
+      "metrics": {
+        "value": 1.8905,
+        "limit": 0,
+        "count": 8,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 591379,
+        "end_line": 591393,
+        "highlight_lines": [
+          591386,
+          591386
+        ],
+        "lines": [
+          {
+            "n": 591379,
+            "text": "G1 X278.421 Y112.984 E.00843"
+          },
+          {
+            "n": 591380,
+            "text": "G1 X278.558 Y113.086 E.00581"
+          },
+          {
+            "n": 591381,
+            "text": "G1 X278.571 Y113.099 E.00061"
+          },
+          {
+            "n": 591382,
+            "text": "G1 E-.8 F1800"
+          },
+          {
+            "n": 591383,
+            "text": "G1 X279.016 Y113.579 F30000"
+          },
+          {
+            "n": 591384,
+            "text": "G1 E.8 F1800"
+          },
+          {
+            "n": 591385,
+            "text": "G1 F12000"
+          },
+          {
+            "n": 591386,
+            "text": "G1 X278.859 Y113.387 E.0084"
+          },
+          {
+            "n": 591387,
+            "text": "G1 X278.914 Y113.442 E.00263"
+          },
+          {
+            "n": 591388,
+            "text": "G1 X278.98 Y113.531 E.00375"
+          },
+          {
+            "n": 591389,
+            "text": "SET_VELOCITY_LIMIT ACCEL=7000"
+          },
+          {
+            "n": 591390,
+            "text": "G1 E-.8 F1800"
+          },
+          {
+            "n": 591391,
+            "text": "G1 X278.859 Y236.613 F30000"
+          },
+          {
+            "n": 591392,
+            "text": "G1 E.8 F1800"
+          },
+          {
+            "n": 591393,
+            "text": "SET_VELOCITY_LIMIT ACCEL=3000"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__gridfinity_5x3__off__hollow_slit_wall__0.webp",
+      "reference_slicer": "orcaslicer",
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__gridfinity_5x3__off__double_extrusion__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "gridfinity_5x3",
+      "support_mode": "off",
+      "category": "volume",
+      "fault_class": "double_extrusion",
+      "severity": "minor",
+      "layer_index": 53,
+      "z_mm": 10.6,
+      "bbox_xy": [
+        86.007,
+        112.225,
+        96.007,
+        112.225
+      ],
+      "gcode_line_start": 588794,
+      "gcode_line_end": 588794,
+      "metric_label": "the same line was printed twice on one layer, 15.52 mm2 at worst over 1 layers",
+      "metrics": {
+        "value": 3.1048,
+        "limit": 0,
+        "count": 16,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 588787,
+        "end_line": 588801,
+        "highlight_lines": [
+          588794,
+          588794
+        ],
+        "lines": [
+          {
+            "n": 588787,
+            "text": "G1 X71.086 Y113.442 E.01702"
+          },
+          {
+            "n": 588788,
+            "text": "G1 X71.442 Y113.086 E.01702"
+          },
+          {
+            "n": 588789,
+            "text": "G1 X71.845 Y112.785 E.01702"
+          },
+          {
+            "n": 588790,
+            "text": "G1 X72.286 Y112.544 E.01702"
+          },
+          {
+            "n": 588791,
+            "text": "G1 X72.757 Y112.368 E.01702"
+          },
+          {
+            "n": 588792,
+            "text": "G1 X73.248 Y112.261 E.01702"
+          },
+          {
+            "n": 588793,
+            "text": "G1 X73.758 Y112.225 E.01729"
+          },
+          {
+            "n": 588794,
+            "text": "G1 X276.242 Y112.225 E6.85384"
+          },
+          {
+            "n": 588795,
+            "text": "G1 X276.752 Y112.261 E.01729"
+          },
+          {
+            "n": 588796,
+            "text": "G1 X277.243 Y112.368 E.01702"
+          },
+          {
+            "n": 588797,
+            "text": "G1 X277.714 Y112.544 E.01702"
+          },
+          {
+            "n": 588798,
+            "text": "G1 X278.155 Y112.785 E.01702"
+          },
+          {
+            "n": 588799,
+            "text": "G1 X278.558 Y113.086 E.01702"
+          },
+          {
+            "n": 588800,
+            "text": "G1 X278.914 Y113.442 E.01702"
+          },
+          {
+            "n": 588801,
+            "text": "G1 X279.215 Y113.845 E.01702"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__gridfinity_5x3__off__double_extrusion__0.webp",
+      "reference_slicer": "orcaslicer",
       "platform": "linux-x64"
     },
     {
@@ -12387,6 +13401,244 @@
       },
       "image": "data/evidence/orcaslicer__mini_z_bottom__off__overfill__0.webp",
       "reference_slicer": null,
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__mini_z_bottom__off__double_extrusion__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "mini_z_bottom",
+      "support_mode": "off",
+      "category": "volume",
+      "fault_class": "double_extrusion",
+      "severity": "minor",
+      "layer_index": 9,
+      "z_mm": 1.8,
+      "bbox_xy": [
+        152.931,
+        183.65,
+        162.93,
+        193.649
+      ],
+      "gcode_line_start": 58680,
+      "gcode_line_end": 58680,
+      "metric_label": "the same line was printed twice on one layer, 9.863 mm2 at worst over 1 layers",
+      "metrics": {
+        "value": 10.903,
+        "limit": 0,
+        "count": 13,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 58673,
+        "end_line": 58687,
+        "highlight_lines": [
+          58680,
+          58680
+        ],
+        "lines": [
+          {
+            "n": 58673,
+            "text": "G1 X165.477 Y196.179 E.01193"
+          },
+          {
+            "n": 58674,
+            "text": "G1 X150.445 Y181.138 E.72104"
+          },
+          {
+            "n": 58675,
+            "text": "G1 X150.156 Y180.755 E.01627"
+          },
+          {
+            "n": 58676,
+            "text": "G1 X149.924 Y180.335 E.01627"
+          },
+          {
+            "n": 58677,
+            "text": "G1 X149.756 Y179.898 E.01589"
+          },
+          {
+            "n": 58678,
+            "text": "G1 X138.078 Y168.22 E.55999"
+          },
+          {
+            "n": 58679,
+            "text": "G1 X137.501 Y168.22 E.01956"
+          },
+          {
+            "n": 58680,
+            "text": "G1 X183.292 Y214.011 E2.19583"
+          },
+          {
+            "n": 58681,
+            "text": "G1 X182.927 Y214.222 E.01431"
+          },
+          {
+            "n": 58682,
+            "text": "G1 X136.925 Y168.22 E2.20596"
+          },
+          {
+            "n": 58683,
+            "text": "G1 X136.348 Y168.22 E.01956"
+          },
+          {
+            "n": 58684,
+            "text": "G1 X182.603 Y214.475 E2.21809"
+          },
+          {
+            "n": 58685,
+            "text": "G1 X182.314 Y214.763 E.01383"
+          },
+          {
+            "n": 58686,
+            "text": "G1 X135.771 Y168.22 E2.23189"
+          },
+          {
+            "n": 58687,
+            "text": "G1 X135.194 Y168.22 E.01956"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__mini_z_bottom__off__double_extrusion__0.webp",
+      "reference_slicer": "orcaslicer",
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__mini_z_bottom__off__overfill__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "mini_z_bottom",
+      "support_mode": "off",
+      "category": "volume",
+      "fault_class": "overfill",
+      "severity": "minor",
+      "layer_index": 3,
+      "z_mm": 0.6,
+      "bbox_xy": [
+        149.48,
+        205.91,
+        153.48,
+        209.91
+      ],
+      "gcode_line_start": 20372,
+      "gcode_line_end": 20382,
+      "metric_label": "more plastic was printed than the layer has room for, 7.812 mm2 at worst over 2 layers",
+      "metrics": {
+        "value": 6.125,
+        "limit": 0,
+        "count": 2,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 20365,
+        "end_line": 20389,
+        "highlight_lines": [
+          20372,
+          20382
+        ],
+        "lines": [
+          {
+            "n": 20365,
+            "text": "G1 X181.309 Y242.421 E.84199"
+          },
+          {
+            "n": 20366,
+            "text": "G1 X181.362 Y241.897 E.01786"
+          },
+          {
+            "n": 20367,
+            "text": "G1 X163.781 Y224.317 E.84313"
+          },
+          {
+            "n": 20368,
+            "text": "G1 X163.746 Y223.836 E.01635"
+          },
+          {
+            "n": 20369,
+            "text": "G1 X163.71 Y223.669 E.00578"
+          },
+          {
+            "n": 20370,
+            "text": "G1 X181.475 Y241.434 E.85198"
+          },
+          {
+            "n": 20371,
+            "text": "G1 X181.639 Y241.021 E.01507"
+          },
+          {
+            "n": 20372,
+            "text": "G1 X142.677 Y202.06 E1.86849"
+          },
+          {
+            "n": 20373,
+            "text": "G1 X142.677 Y201.483 E.01956"
+          },
+          {
+            "n": 20374,
+            "text": "G1 X181.841 Y240.646 E1.87819"
+          },
+          {
+            "n": 20375,
+            "text": "G1 X182.079 Y240.308 E.01404"
+          },
+          {
+            "n": 20376,
+            "text": "G1 X142.677 Y200.906 E1.88959"
+          },
+          {
+            "n": 20377,
+            "text": "G1 X142.677 Y200.329 E.01956"
+          },
+          {
+            "n": 20378,
+            "text": "G1 X182.352 Y240.004 E1.9027"
+          },
+          {
+            "n": 20379,
+            "text": "G1 X182.657 Y239.732 E.01385"
+          },
+          {
+            "n": 20380,
+            "text": "G1 X142.677 Y199.753 E1.91731"
+          },
+          {
+            "n": 20381,
+            "text": "G1 X142.677 Y199.176 E.01956"
+          },
+          {
+            "n": 20382,
+            "text": "G1 X182.995 Y239.494 E1.93355"
+          },
+          {
+            "n": 20383,
+            "text": "G1 X183.37 Y239.292 E.01444"
+          },
+          {
+            "n": 20384,
+            "text": "G1 X166.554 Y222.475 E.80648"
+          },
+          {
+            "n": 20385,
+            "text": "G1 X166.114 Y222.271 E.01644"
+          },
+          {
+            "n": 20386,
+            "text": "G1 X165.661 Y221.959 E.01866"
+          },
+          {
+            "n": 20387,
+            "text": "G1 X165.393 Y221.718 E.01222"
+          },
+          {
+            "n": 20388,
+            "text": "G1 X150.32 Y206.631 E.7232"
+          },
+          {
+            "n": 20389,
+            "text": "G1 X150.024 Y206.223 E.0171"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__mini_z_bottom__off__overfill__0.webp",
+      "reference_slicer": "orcaslicer",
       "platform": "linux-x64"
     },
     {
@@ -18594,6 +19846,430 @@
       },
       "image": "data/evidence/orcaslicer__so101_arm_supports__normal__mid_air_support__0.webp",
       "reference_slicer": null,
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__so101_arm_supports__normal__welded_support__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "so101_arm_supports",
+      "support_mode": "normal",
+      "category": "supports",
+      "fault_class": "welded_support",
+      "severity": "major",
+      "layer_index": 1,
+      "z_mm": 0.2,
+      "bbox_xy": [
+        292.86,
+        127.36,
+        296.86,
+        131.36
+      ],
+      "gcode_line_start": 6700,
+      "gcode_line_end": 6705,
+      "metric_label": "support touches the model with no gap, 16.82 mm2 at worst over 1 layers",
+      "metrics": {
+        "value": 5.3661,
+        "limit": 0,
+        "count": 2,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 6693,
+        "end_line": 6712,
+        "highlight_lines": [
+          6700,
+          6705
+        ],
+        "lines": [
+          {
+            "n": 6693,
+            "text": "G1 X297.576 Y127.875 F30000"
+          },
+          {
+            "n": 6694,
+            "text": "G1 E.8 F1800"
+          },
+          {
+            "n": 6695,
+            "text": "SET_VELOCITY_LIMIT ACCEL=500"
+          },
+          {
+            "n": 6696,
+            "text": "G1 F3000"
+          },
+          {
+            "n": 6697,
+            "text": "G1 X297.576 Y91.49 E1.2316"
+          },
+          {
+            "n": 6698,
+            "text": "G1 X297.124 Y91.49 E.01531"
+          },
+          {
+            "n": 6699,
+            "text": "G1 X297.124 Y127.692 E1.22539"
+          },
+          {
+            "n": 6700,
+            "text": "G1 X296.671 Y127.692 E.01531"
+          },
+          {
+            "n": 6701,
+            "text": "G1 X296.671 Y91.49 E1.22539"
+          },
+          {
+            "n": 6702,
+            "text": "G1 X296.219 Y91.49 E.01531"
+          },
+          {
+            "n": 6703,
+            "text": "G1 X296.219 Y127.692 E1.22539"
+          },
+          {
+            "n": 6704,
+            "text": "G1 X295.767 Y127.692 E.01531"
+          },
+          {
+            "n": 6705,
+            "text": "G1 X295.767 Y91.307 E1.2316"
+          },
+          {
+            "n": 6706,
+            "text": "SET_VELOCITY_LIMIT ACCEL=7000"
+          },
+          {
+            "n": 6707,
+            "text": "G1 E-.8 F1800"
+          },
+          {
+            "n": 6708,
+            "text": "G1 X299.076 Y86.452 F30000"
+          },
+          {
+            "n": 6709,
+            "text": "G1 E.8 F1800"
+          },
+          {
+            "n": 6710,
+            "text": "SET_VELOCITY_LIMIT ACCEL=500"
+          },
+          {
+            "n": 6711,
+            "text": "G1 F3000"
+          },
+          {
+            "n": 6712,
+            "text": "G1 X297.526 Y86.452 E.05246"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__so101_arm_supports__normal__welded_support__0.webp",
+      "reference_slicer": "orcaslicer",
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__so101_arm_supports__normal__hollow_slit_wall__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "so101_arm_supports",
+      "support_mode": "normal",
+      "category": "geometry",
+      "fault_class": "hollow_slit_wall",
+      "severity": "minor",
+      "layer_index": 304,
+      "z_mm": 53.6,
+      "bbox_xy": [
+        84.522,
+        79.265,
+        88.522,
+        83.265
+      ],
+      "gcode_line_start": 1759809,
+      "gcode_line_end": 1759809,
+      "metric_label": "a thin wall of the STL was not printed, 0.4071 mm2 at worst over 10 layers",
+      "metrics": {
+        "value": 0.81428,
+        "limit": 0,
+        "count": 3,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 1759802,
+        "end_line": 1759816,
+        "highlight_lines": [
+          1759809,
+          1759809
+        ],
+        "lines": [
+          {
+            "n": 1759802,
+            "text": "G1 X81.028 Y80.963 E.02988"
+          },
+          {
+            "n": 1759803,
+            "text": "G1 X80.399 Y81.115 E.02988"
+          },
+          {
+            "n": 1759804,
+            "text": "G1 X79.807 Y81.376 E.02988"
+          },
+          {
+            "n": 1759805,
+            "text": "G1 X79.27 Y81.738 E.02988"
+          },
+          {
+            "n": 1759806,
+            "text": "G1 X79.027 Y81.973 E.01562"
+          },
+          {
+            "n": 1759807,
+            "text": "G1 X84.169 Y81.973 E.2374"
+          },
+          {
+            "n": 1759808,
+            "text": "G1 X84.309 Y82.021 E.00683"
+          },
+          {
+            "n": 1759809,
+            "text": "G1 X93.441 Y82.021 E.42161"
+          },
+          {
+            "n": 1759810,
+            "text": "G1 X93.476 Y81.973 E.00271"
+          },
+          {
+            "n": 1759811,
+            "text": "G1 X93.602 Y81.973 E.00583"
+          },
+          {
+            "n": 1759812,
+            "text": "G1 X93.602 Y84.881 E.13422"
+          },
+          {
+            "n": 1759813,
+            "text": "G1 X77.95 Y84.881 E.72263"
+          },
+          {
+            "n": 1759814,
+            "text": "G1 X77.98 Y85.212 E.01536"
+          },
+          {
+            "n": 1759815,
+            "text": "G1 X78.15 Y85.836 E.02988"
+          },
+          {
+            "n": 1759816,
+            "text": "G1 X78.429 Y86.42 E.02988"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__so101_arm_supports__normal__hollow_slit_wall__0.webp",
+      "reference_slicer": "orcaslicer",
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__so101_arm_supports__normal__double_extrusion__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "so101_arm_supports",
+      "support_mode": "normal",
+      "category": "volume",
+      "fault_class": "double_extrusion",
+      "severity": "minor",
+      "layer_index": 190,
+      "z_mm": 36.4,
+      "bbox_xy": [
+        254.058,
+        226.42,
+        254.058,
+        236.42
+      ],
+      "gcode_line_start": 1507419,
+      "gcode_line_end": 1507419,
+      "metric_label": "the same line was printed twice on one layer, 15.52 mm2 at worst over 1 layers",
+      "metrics": {
+        "value": 3.104,
+        "limit": 0,
+        "count": 3,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 1507412,
+        "end_line": 1507426,
+        "highlight_lines": [
+          1507419,
+          1507419
+        ],
+        "lines": [
+          {
+            "n": 1507412,
+            "text": "G1 X226.9 Y274.807 E.16645"
+          },
+          {
+            "n": 1507413,
+            "text": "G1 X226.9 Y260.157 E.49589"
+          },
+          {
+            "n": 1507414,
+            "text": "G1 X228.427 Y260.157 E.05169"
+          },
+          {
+            "n": 1507415,
+            "text": "G1 X228.427 Y205.674 E1.84418"
+          },
+          {
+            "n": 1507416,
+            "text": "G1 X228.897 Y205.657 E.0159"
+          },
+          {
+            "n": 1507417,
+            "text": "G1 X253.611 Y205.657 E.83654"
+          },
+          {
+            "n": 1507418,
+            "text": "G1 X254.058 Y205.674 E.01515"
+          },
+          {
+            "n": 1507419,
+            "text": "G1 X254.058 Y260.157 E1.84419"
+          },
+          {
+            "n": 1507420,
+            "text": "G1 X255.585 Y260.157 E.05169"
+          },
+          {
+            "n": 1507421,
+            "text": "G1 X255.585 Y274.747 E.49385"
+          },
+          {
+            "n": 1507422,
+            "text": "SET_VELOCITY_LIMIT ACCEL=7000"
+          },
+          {
+            "n": 1507423,
+            "text": "G1 E-.8 F1800"
+          },
+          {
+            "n": 1507424,
+            "text": "G1 X257.986 Y276.8 F30000"
+          },
+          {
+            "n": 1507425,
+            "text": "G1 E.8 F1800"
+          },
+          {
+            "n": 1507426,
+            "text": "SET_VELOCITY_LIMIT ACCEL=5000"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__so101_arm_supports__normal__double_extrusion__0.webp",
+      "reference_slicer": "orcaslicer",
+      "platform": "linux-x64"
+    },
+    {
+      "id": "orcaslicer_nightly__so101_arm_supports__normal__mid_air_support__0",
+      "slicer": "orcaslicer_nightly",
+      "case": "so101_arm_supports",
+      "support_mode": "normal",
+      "category": "supports",
+      "fault_class": "mid_air_support",
+      "severity": "minor",
+      "layer_index": 191,
+      "z_mm": 36.6,
+      "bbox_xy": [
+        62.763,
+        128.36,
+        66.763,
+        132.36
+      ],
+      "gcode_line_start": 1513923,
+      "gcode_line_end": 1513925,
+      "metric_label": "support starts with nothing under it, 2.217 mm2 at worst over 1 layers",
+      "metrics": {
+        "value": 0.44333,
+        "limit": 0,
+        "count": 12,
+        "unit": "mm3"
+      },
+      "gcode_snippet": {
+        "start_line": 1513916,
+        "end_line": 1513932,
+        "highlight_lines": [
+          1513923,
+          1513925
+        ],
+        "lines": [
+          {
+            "n": 1513916,
+            "text": "G1 X66.309 Y140.998 E.00419"
+          },
+          {
+            "n": 1513917,
+            "text": "G1 X66.233 Y140.896 E.00432"
+          },
+          {
+            "n": 1513918,
+            "text": "G1 X66.178 Y140.78 E.00434"
+          },
+          {
+            "n": 1513919,
+            "text": "G1 X66.139 Y140.529 E.00858"
+          },
+          {
+            "n": 1513920,
+            "text": "G1 X66.246 Y133.403 E.24123"
+          },
+          {
+            "n": 1513921,
+            "text": "G1 X66.222 Y133.051 E.01196"
+          },
+          {
+            "n": 1513922,
+            "text": "G1 X66.119 Y132.661 E.01363"
+          },
+          {
+            "n": 1513923,
+            "text": "G1 X65.983 Y132.358 E.01127"
+          },
+          {
+            "n": 1513924,
+            "text": "G1 X65.783 Y132.075 E.01173"
+          },
+          {
+            "n": 1513925,
+            "text": "G1 X65.787 Y124.001 E.2733"
+          },
+          {
+            "n": 1513926,
+            "text": "G1 X65.815 Y123.767 E.00797"
+          },
+          {
+            "n": 1513927,
+            "text": "G1 X65.89 Y123.558 E.00752"
+          },
+          {
+            "n": 1513928,
+            "text": "G1 X65.98 Y123.412 E.00583"
+          },
+          {
+            "n": 1513929,
+            "text": "G1 X66.135 Y123.245 E.00769"
+          },
+          {
+            "n": 1513930,
+            "text": "G1 X66.444 Y123.038 E.01261"
+          },
+          {
+            "n": 1513931,
+            "text": "G1 X66.603 Y116.971 E.20542"
+          },
+          {
+            "n": 1513932,
+            "text": "G1 X66.768 Y112.608 E.14778"
+          }
+        ]
+      },
+      "image": "data/evidence/orcaslicer_nightly__so101_arm_supports__normal__mid_air_support__0.webp",
+      "reference_slicer": "orcaslicer",
       "platform": "linux-x64"
     },
     {
